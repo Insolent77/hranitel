@@ -129,7 +129,7 @@ export async function makeRenderer(canvas,assets,mobile,pages){
     for(let j=0;j<leaves.length;j++)bend(j,turns[j],corners[j],bends[j],opened);
     // Keep an upright leaf in frame while travelling to an almost overhead reading position.
     const a=canvas.width/canvas.height;
-    const closedHeight=Math.max(1.84,1.59/a),openHeight=Math.max(1.69,2.28/a);
+    const closedHeight=Math.max(canvas.clientWidth>620?1.64:1.84,1.59/a),openHeight=Math.max(canvas.clientWidth>620?1.56:1.69,2.15/a);
     const nearHeight=Math.max(1.48,1.04/a);
 
     const h=mix(closedHeight,mix(openHeight,nearHeight,zoom),travel);
