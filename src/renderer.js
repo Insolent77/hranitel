@@ -13,7 +13,7 @@ export async function makeRenderer(canvas, assets, mobile) {
   ]);
   const loader = new THREE.TextureLoader();
   const textures = {};
-  const entries = ['board','hardware','paper','edge','liner'].map(k => [k,assets[k]]);
+  const entries = ['board','paper','edge','liner'].map(k => [k,assets[k]]);
   assets.prints.forEach((url,i)=>entries.push(['p'+i,url]));
   await Promise.all(entries.map(async ([key,url])=>{
     const t=await loader.loadAsync(url);
@@ -53,6 +53,9 @@ export async function makeRenderer(canvas, assets, mobile) {
     return g;
   }
   const meshes={flat:grid(1,1),round:grid(24,2),rest:grid(18,9),light:grid(52,30),fine:grid(100,60),board};
+  for (const name of ['LeatherMount','HingePlate','HingePin','SwingBail','EdgeKeeper','KeeperHead','Stud0','Stud1']) {
+    meshes[name] = node(name).geometry;
+  }
   let cursor=0,shadow=false;
   function begin(matrix,depth){
     cursor=0;shadow=depth;uniforms.view.fromArray(matrix);uniforms.depthOnly=Number(depth);

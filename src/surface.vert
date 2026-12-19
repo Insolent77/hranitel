@@ -76,10 +76,17 @@ void main(){
  vec3 dv=surface(uv+vec2(0.,.0008))-pos;
  normalV=normalize(cross(du,dv)+vec3(0.,0.,.00000000001));
  if(kind>11.5){
-  pos=vec3(position.x*cos(angle)-position.z*sin(angle),-position.y,base+position.x*sin(angle)+position.z*cos(angle));
-  normalV=vec3(normal.x*cos(angle)-normal.z*sin(angle),-normal.y,normal.x*sin(angle)+normal.z*cos(angle));
+  float joint=kind>14.5?coverAmount*1.35:0.;
+  mat2 lever=mat2(cos(joint),sin(joint),-sin(joint),cos(joint));
+  mat2 board=mat2(cos(angle),sin(angle),-sin(angle),cos(angle));
+  vec2 pivot=vec2(.848,.046);
+  vec2 profile=board*(pivot+lever*(position.xz-pivot));
+  vec2 facing=board*lever*normal.xz;
+  pos=vec3(profile.x,-position.y,base+profile.y);
+  normalV=vec3(facing.x,-normal.y,facing.y);
  }
  tex=uv;heightV=pos.z;
+ if(kind>12.5)tex=position.xy;
  if(shadowPass>.5){
    float dh=max(.0,pos.z-topZ);
    pos.xy+=dh*(vec2(.18,.15)+shadowTap*vec2(.023,-.016));

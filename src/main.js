@@ -245,8 +245,8 @@ async function installBookScene(){
  const zoomButton=document.createElement('button');zoomButton.className='ghost zoom-button';zoomButton.textContent='Крупнее';
  el('controls').append(zoomButton);document.querySelector('.bar').insertBefore(sound,document.querySelector('.modes'));
  let reduced=false;
- const motionButton=document.createElement('button');motionButton.className='ghost sound-toggle';motionButton.textContent='Сократить движение';sound.before(motionButton);
- motionButton.onclick=()=>{reduced=!reduced;motionButton.textContent=reduced?'Включить полную анимацию':'Сократить движение'};
+ const motionButton=document.createElement('button');motionButton.className='ghost motion-toggle';motionButton.textContent='Сократить движение';motionButton.setAttribute('aria-pressed','false');sound.before(motionButton);
+ motionButton.onclick=()=>{reduced=!reduced;motionButton.setAttribute('aria-pressed',String(reduced));motionButton.textContent=reduced?'Включить полную анимацию':'Сократить движение';requestDraw()};
  let audible=true,audioCtx=null,noise=null;
  function prepareAudio(){if(!audible)return;try{if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();noise=audioCtx.createBuffer(1,audioCtx.sampleRate,audioCtx.sampleRate);const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1}if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{})}catch{}}
  function rustle(binding=false){if(!audible||!audioCtx||audioCtx.state!=='running')return;
@@ -272,11 +272,12 @@ async function installBookScene(){
   const w=Math.min(document.documentElement.clientWidth,1500),h=volume.offsetHeight+132;
   canvas.style.width=w+'px';canvas.style.height=h+'px';canvas.style.left=((volume.offsetWidth-w)/2)+'px';canvas.style.top='-66px';
   const dpr=Math.min(devicePixelRatio||1,low?1.35:1.85);
-  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);engine.resize(canvas.width,canvas.height);
+  const width=Math.round(w*dpr),height=Math.round(h*dpr);
+  if(canvas.width!==width||canvas.height!==height)engine.resize(width,height);
   const sceneSize=scene.offsetWidth,offX=(w-sceneSize)/2,offY=(h-sceneSize)/2;
   const ndc=(x,y)=>[x*2/w-1,1-y*2/h];
   const photo=[[515,166],[1135,274],[877,1006],[113,811]].map(([x,y])=>ndc(offX+x*sceneSize/1254,offY+y*sceneSize/1254));
-  restView=projectGround(photo,-.12,.42,-.10);
+  restView=projectGround(photo,-.36*sceneSize/w,1.16*sceneSize/h,-.10);
   // Place the top face, rather than the bottom board, on the four photographed corners.
   const closedZ=.102+n*.008;restView[12]-=restView[8]*closedZ;restView[13]-=restView[9]*closedZ;restView[15]-=restView[11]*closedZ;
   const unit=Math.min(w*.45,(h*.835)/H);
@@ -287,7 +288,8 @@ async function installBookScene(){
  }
  function updateUI(){
   index=k*2;setState(mode);volume.dataset.scene=mode;
-  el('prev').disabled=k===0;el('next').disabled=k===n;
+  el('prev').disabled=k===0&&(!near||focusPage===0);
+  el('next').disabled=k===n&&(!near||focusPage===1);
   const end=Math.min(index+2,pages.length);el('count').textContent=(index+1)+'–'+end+' / '+pages.length;
   narr.textContent=mode==='opened'?pages.slice(index,end).map(p=>p.text?p.text.join(' '):assets.art[p.art].name).join(' '):'';
   zoomButton.hidden=!small.matches;zoomButton.textContent=near?'Весь разворот':'Крупнее';
@@ -319,7 +321,7 @@ async function installBookScene(){
   landing={j,end,from,tangent,duration,start:performance.now()};el('count').textContent='Листаем…';rustle();requestDraw();
  }
  function turnScene(dir){if(mode!=='opened'||landing||drag)return;
-  if(near&&((dir>0&&focusPage===0)||(dir<0&&focusPage===1))){focusPage=1-focusPage;sizeCanvas();requestDraw();return}
+  if(near&&((dir>0&&focusPage===0)||(dir<0&&focusPage===1))){focusPage=1-focusPage;updateUI();sizeCanvas();requestDraw();return}
   const j=dir>0?k:k-1;if(j<0||j>=n)return;prepareAudio();hoverSheet=-1;
   corners[j]=dir>0?.48:-.48;focusPage=dir>0?0:1;startLanding(j,dir>0?1:0);
  }
@@ -327,16 +329,16 @@ async function installBookScene(){
   const easedZoom=ease(zoom);
   for(let a=0;a<16;a++)screenMat[a]=lerp(restView[a],lerp(readView[a],lerp(zoomLeft[a],zoomRight[a],pan),easedZoom),camera);
   screenMat[13]-=.12*Math.sin(Math.PI*camera);
-  if(zoom<.01){
+  if(zoom<.01&&camera>0){
    // Keep the entire upright board and the pointed corners inside the camera frustum.
    for(const x of [Math.min(0,Math.cos(cover))-.02,1.015]){
-    const z=1.06,top=-.025,w=screenMat[3]*x+screenMat[7]*top+screenMat[11]*z+screenMat[15];
+    const z=.14+.93*Math.sin(cover),top=-.025,w=screenMat[3]*x+screenMat[7]*top+screenMat[11]*z+screenMat[15];
     screenMat[9]=Math.min(screenMat[9],(.947*w-screenMat[1]*x-screenMat[5]*top-screenMat[13])/z);
    }
   }
   engine.begin(screenMat,depth);
   scalar('clockTime',t*.001);scalar('coverAmount',latch);scalar('emission',mode==='closed'?hover:0);scalar('shadowPass',0);scalar('reverseSurface',0);
-  const sum=turns.reduce((a,b)=>a+b,0),rTop=.045+(n-sum)*.007,lTop=.016+sum*.006;
+  const sum=turns.reduce((a,b)=>a+b,0),rTop=.045+(n-sum)*.007+.042*(1-camera),lTop=.016+sum*.006;
   // Only the two exposed resting faces may contribute ink or cast a shadow.
   let leftRest=-1,rightRest=n;
   for(let j=0;j<n;j++){if(turns[j]===1&&bends[j]<.002)leftRest=j;if(turns[j]===0&&bends[j]<.002)rightRest=Math.min(rightRest,j)}
@@ -349,8 +351,12 @@ async function installBookScene(){
   scalar('topZ',lerp(.09,-.086,camera));paint(meshes.round,6,3,'paper');
   const hinge=lerp(.102+n*.008,.018,(1-Math.cos(cover))*.5);
   scalar('lidAngle',cover);scalar('lidBase',hinge);scalar('limitByLid',mode==='opened'?0:1);
-  rigid(cover,hinge,1,.014);paint(meshes.board,12,1,'board','paper');paint(meshes.flat,7,0,'paper','liner');
-  if(cover<Math.PI*.53)paint(meshes.flat,8,1,'hardware');
+  rigid(0,0,1,0);
+  for(const name of ['EdgeKeeper','KeeperHead'])paint(meshes[name],14,0,'board');
+  rigid(cover,hinge,1,.0148);paint(meshes.board,12,1,'board','paper');paint(meshes.flat,7,0,'paper','liner');
+  paint(meshes.LeatherMount,13,0,'board');
+  for(const name of ['HingePlate','HingePin','Stud0','Stud1'])paint(meshes[name],14,0,'board');
+  paint(meshes.SwingBail,15,0,'board');
   if(leftRest<0){rigid(cover,hinge,.95,.016);paint(meshes.rest,10,0,'paper','p0')}
   function paper(j,shadow){
    const p=turns[j];scalar('amount',p);scalar('corner',corners[j]);scalar('wilt',bends[j]);scalar('base',lerp(.076+(n-j)*.008,.035+(j+1)*.008,p));scalar('span',.961);
@@ -408,7 +414,9 @@ async function installBookScene(){
   hoverSheet=valid&&abs>.66&&(pt.y<.29||pt.y>.71)&&e.pointerType!=='touch'?j:-1;
   if(hoverSheet>=0)corners[j]=pt.y>.5?1:-1;canvas.style.cursor=valid?'grab':'default';requestDraw();
  }
+ let coverPress=null;
  canvas.addEventListener('pointermove',e=>{
+  if(coverPress?.id===e.pointerId&&Math.hypot(e.clientX-coverPress.x,e.clientY-coverPress.y)>10)coverPress=null;
   if(!drag){pointHover(e);return}if(e.pointerId!==drag.id)return;
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y,j=drag.j;
   if(!drag.started&&Math.abs(dy)>18&&Math.abs(dy)>Math.abs(dx)*1.4){drag=null;return}
@@ -416,25 +424,36 @@ async function installBookScene(){
   if(drag.started){const now=performance.now(),next=clamp(drag.source-dx/drag.width);dragSpeed=damp(dragSpeed,(next-dragAim)/Math.max(1,now-dragTime),Math.min(.16,(now-dragTime)/1000),.038);dragTime=now;dragAim=next;corners[j]=clamp(hitPoint(e.clientX,e.clientY).y)*2-1;requestDraw()}
  });
  canvas.addEventListener('pointerdown',e=>{
-  if(e.button!==0||landing)return;const pt=hitPoint(e.clientX,e.clientY);
-  if(mode==='closed'){if(pt.x>-.02&&pt.x<1.06&&pt.y>-.02&&pt.y<1.05)openScene();return}
+  if(e.button!==0||!e.isPrimary||landing||drag)return;const pt=hitPoint(e.clientX,e.clientY);
+  if(mode==='closed'){
+   if(e.isPrimary&&pt.x>-.02&&pt.x<1.06&&pt.y>-.02&&pt.y<1.05){
+    coverPress={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);
+   }
+   return;
+  }
   if(mode!=='opened'||Math.abs(pt.x)>1.04||pt.y<-.02||pt.y>1.02)return;
-  let j=pt.x>0?k:k-1;if(j<0||j>=n){if(near){focusPage=1-focusPage;sizeCanvas()}return}
+  let j=pt.x>0?k:k-1;if(j<0||j>=n){if(near){focusPage=1-focusPage;updateUI();sizeCanvas()}return}
   const edge=screenPoint(.96,.65,.075),spine=screenPoint(0,.65,.075);
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,j,source:turns[j],started:false,width:Math.max(100,Math.abs(edge.x-spine.x)*1.33)};
   corners[j]=pt.y>.5?1:-1;dragAim=turns[j];dragTime=performance.now();dragSpeed=0;hoverSheet=-1;canvas.setPointerCapture(e.pointerId);
  });
- function release(e,cancel){if(!drag||drag.id!==e.pointerId)return;const g=drag;drag=null;if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);
+ function release(e,cancel){
+  if(coverPress?.id===e.pointerId){
+   coverPress=null;
+   if(!cancel&&mode==='closed'&&!sheet)openScene();
+   return;
+  }
+  if(!drag||drag.id!==e.pointerId)return;const g=drag;drag=null;if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);
   const force=dragSpeed*Math.exp(-(performance.now()-dragTime)/105),predicted=dragAim+force*150;
   const end=cancel?g.source:g.started?(predicted>.51?1:0):1-g.source;
   prepareAudio();canvas.style.cursor='grab';startLanding(g.j,end,force);
  }
  canvas.addEventListener('pointerup',e=>release(e,false));canvas.addEventListener('pointercancel',e=>release(e,true));
  canvas.addEventListener('lostpointercapture',e=>release(e,true));
- window.addEventListener('blur',()=>{if(drag)release({pointerId:drag.id},true)});
+ window.addEventListener('blur',()=>{coverPress=null;if(drag)release({pointerId:drag.id},true)});
  canvas.addEventListener('pointerleave',()=>{aim=0;hoverSheet=-1;volume.classList.remove('peek');requestDraw()});
  canvas.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&mode==='closed'){e.preventDefault();openScene()}});
- zoomButton.onclick=()=>{near=!near;focusPage=1;updateUI();sizeCanvas()};
+ zoomButton.onclick=()=>{near=!near;focusPage=0;updateUI();sizeCanvas()};
  const initialState=state;
  stopTurn();
  const oldSwitch=switchMode;switchMode=function(v){
@@ -446,7 +465,7 @@ async function installBookScene(){
  };
  el('modeSheet').onclick=()=>switchMode(true);el('modeBook').onclick=()=>switchMode(false);
  turn=turnScene;shut=closeScene;openBook=openScene;el('next').onclick=()=>turn(1);el('prev').onclick=()=>turn(-1);el('close').onclick=shut;el('start').onclick=openBook;
- window.addEventListener('resize',()=>{sizeCanvas();updateUI()});document.addEventListener('visibilitychange',()=>{lastFrame=0;requestDraw()});
+ window.addEventListener('resize',()=>{if(!small.matches)near=false;sizeCanvas();updateUI()});document.addEventListener('visibilitychange',()=>{lastFrame=0;requestDraw()});
  volume.append(canvas);volume.dataset.engine='webgl';
  // setState updates the motion class on the volume; use a persistent ancestor for rendering.
  el('bookmode').classList.add('gpu-book');el('physical').setAttribute('aria-hidden','true');ready=true;

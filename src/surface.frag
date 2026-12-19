@@ -7,6 +7,10 @@ varying vec2 tex;
 varying vec3 normalV;
 varying float heightV;
 varying vec3 lightCoord;
+float tooling(vec2 p, vec2 a, vec2 b){
+ vec2 s=b-a;
+ return length(p-a-s*clamp(dot(p-a,s)/dot(s,s),0.,1.));
+}
 float shadowAt(vec2 offset){
  vec2 packedDepth=texture2D(depthMap,lightCoord.xy+offset).rg;
  return smoothstep(.0012,.0033,lightCoord.z-packedDepth.x-packedDepth.y/255.);
@@ -45,12 +49,29 @@ void main(){
  float shade=.74+.32*max(0.,lambert);
  float sheen=pow(max(0.,dot(n,normalize(light+vec3(0.,0.,1.)))),15.);
  vec3 rgb=ink.rgb*shade+vec3(1.,.80,.49)*sheen*(style<.5?.012:.036);
- float occ=0.;
- for(int i=0;i<16;i++){
-  float m=float(i)+.5,a=m*2.399963;
-  occ+=shadowAt(vec2(cos(a),sin(a))*sqrt(m/16.)*.0074);
+ if(kind>12.5){
+  if(kind<13.5){
+   vec3 grain=texture2D(faceA,vec2(.946,.442)+vec2(tex.x-.65,-tex.y-.51)*.13).rgb;
+   rgb=(vec3(.067,.029,.015)+grain*.73)*shade+.026*sheen;
+   vec2 p=vec2(tex.x,-tex.y);
+   float line=min(tooling(p,vec2(.672,.666),vec2(.731,.598)),tooling(p,vec2(.672,.666),vec2(.728,.746)));
+   line=min(line,tooling(p,vec2(.731,.598),vec2(.777,.542)));
+   line=min(line,tooling(p,vec2(.728,.746),vec2(.776,.798)));
+   line=min(line,tooling(p,vec2(.776,.798),vec2(.98,.832)));
+   line=min(line,tooling(p,vec2(.777,.542),vec2(.98,.558)));
+   rgb+=vec3(.29,.16,.065)*(1.-smoothstep(.0012,.0038,line))*smoothstep(-.55,.18,sin(365.*(p.x+.41*p.y)));
+  }else{
+   float patina=.5+.5*sin(tex.x*195.+sin(tex.y*160.))*sin(tex.y*216.);
+   float reflection=dot(reflect(-normalize(vec3(-.25,-.30,1.)),n),normalize(vec3(-.55,-.25,1.)));
+   float rim=pow(1.-abs(n.z),2.);
+   rgb=vec3(.54,.36,.15)*(.72+.42*lambert+.09*patina)
+       +vec3(.88,.77,.53)*pow(max(0.,reflection),7.)+vec3(.36,.23,.09)*rim;
+  }
  }
- rgb*=1.-occ*.024;
+ float occ=2.*shadowAt(vec2(0.));
+ occ+=shadowAt(vec2(.005,.002))+shadowAt(vec2(-.005,-.002));
+ occ+=shadowAt(vec2(.002,-.005))+shadowAt(vec2(-.002,.005));
+ rgb*=1.-occ*.064;
  if(kind<.5){
    float gutter=exp(-19.*tex.x);
    rgb*=1.-.145*gutter;
