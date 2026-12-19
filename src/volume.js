@@ -1,4 +1,5 @@
-﻿import * as T from 'three';
+import {paperTexture} from './paper.js';
+import * as T from 'three';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 
 const PI=Math.PI, clamp=x=>Math.max(0,Math.min(1,x));
@@ -6,8 +7,8 @@ const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
 const mix=T.MathUtils.lerp;
 const modelUrl=new URL('../model/winter-volume.glb',import.meta.url);
 
-export async function makeRenderer(canvas,assets,mobile){
-  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
+export async function makeRenderer(canvas,assets,mobile,pages){
+  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:mobile,powerPreference:'high-performance'});
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=T.PCFSoftShadowMap;
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(24,1,.1,18);
@@ -15,12 +16,23 @@ export async function makeRenderer(canvas,assets,mobile){
   async function texture(path){
     const t=await loader.loadAsync(path);
     t.colorSpace=T.SRGBColorSpace;t.flipY=false;
-    t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;
+    t.anisotropy=Math.min(mobile?2:8,renderer.capabilities.getMaxAnisotropy());return t;
   }
-  const [book,engraving,...prints]=await Promise.all([
-    new GLTFLoader().loadAsync(modelUrl.href),texture(assets.cover),...assets.prints.map(texture)
+  const [book,engraving]=await Promise.all([
+    new GLTFLoader().loadAsync(modelUrl.href),texture(assets.cover)
   ]);
-  scene.add(book.scene);
+  let invalidate=()=>{},disposed=false;
+  const prints=Array(pages.length),materials=new Map();
+  function loadPrint(i){
+    if(prints[i]||disposed)return;
+    const t=paperTexture(pages[i],i,assets,()=>invalidate());
+    t.anisotropy=Math.min(mobile?2:8,renderer.capabilities.getMaxAnisotropy());
+    prints[i]=t;
+    const m=materials.get(i);
+    if(m){if(m.side===T.BackSide){t.repeat.x=-1;t.offset.x=1}m.map=t;m.needsUpdate=true}
+    invalidate();
+  }
+  loadPrint(0);loadPrint(1);  scene.add(book.scene);
   const find=name=>book.scene.getObjectByName(name);
   const lid=find('FrontJoint'),lever=find('LeverJoint'),blank=find('BoundLeaf');
   find('StagMiniature').material=new T.MeshStandardMaterial({map:engraving,roughness:.72});
@@ -45,7 +57,7 @@ export async function makeRenderer(canvas,assets,mobile){
   });
   const lamp=new T.DirectionalLight(0xffe4bd,2.15);
   lamp.position.set(-1.6,.65,3);lamp.target.position.set(0,-.67,0);
-  lamp.castShadow=true;lamp.shadow.mapSize.setScalar(mobile?1024:2048);
+  lamp.castShadow=true;lamp.shadow.mapSize.setScalar(mobile?512:2048);
   Object.assign(lamp.shadow.camera,{left:-1.6,right:1.6,top:1.6,bottom:-1.6,near:.1,far:7});
   lamp.shadow.normalBias=.0014;lamp.shadow.bias=-.00015;
   scene.add(lamp,lamp.target,new T.HemisphereLight(0xfff7e5,0xb7a58d,1.52));
@@ -56,8 +68,8 @@ export async function makeRenderer(canvas,assets,mobile){
   ground.position.z=-.004;ground.receiveShadow=true;scene.add(ground);
   const template=blank.geometry;blank.removeFromParent();
   function face(g,i,back,parent){
-    const mat=new T.MeshStandardMaterial({map:prints[i],roughness:.92,side:back?T.BackSide:T.FrontSide});
-    if(back){const t=prints[i].clone();t.repeat.x=-1;t.offset.x=1;mat.map=t}
+    const mat=new T.MeshStandardMaterial({map:prints[i]||null,roughness:.92,side:back?T.BackSide:T.FrontSide});
+    materials.set(i,mat);if(back&&prints[i]){prints[i].repeat.x=-1;prints[i].offset.x=1}
     const o=new T.Mesh(g,mat);o.receiveShadow=true;o.castShadow=true;parent.add(o);return o;
   }
   const pasted=face(template,0,true,lid);pasted.position.z=-.0138;
@@ -119,10 +131,10 @@ export async function makeRenderer(canvas,assets,mobile){
     const a=canvas.width/canvas.height;
     const closedHeight=Math.max(1.84,1.59/a),openHeight=Math.max(1.69,2.28/a);
     const nearHeight=Math.max(1.48,1.04/a);
-    const lifted=turns.reduce((height,p)=>Math.max(height,Math.sin(PI*p)**2),0);
-    const h=mix(closedHeight,mix(openHeight,nearHeight,zoom),travel)+.13*lifted*travel;
-    target.set(mix(.48,(pan-.5)*.98*zoom,travel),-.67+.035*lifted,
-        .052+.16*Math.sin(PI*travel)+.14*lifted*travel);
+
+    const h=mix(closedHeight,mix(openHeight,nearHeight,zoom),travel);
+    target.set(mix(.48,(pan-.5)*.98*zoom,travel),-.67,
+        .052+.16*Math.sin(PI*travel));
     forward.set(mix(-.29,.012,travel),mix(-.78,-.19,travel),1).normalize();
     camera.position.copy(target).addScaledVector(forward,h/(2*Math.tan(PI/15)));
     camera.aspect=a;camera.up.set(mix(-.22,.012,travel),1,0);camera.lookAt(target);
@@ -133,11 +145,36 @@ export async function makeRenderer(canvas,assets,mobile){
   }
   function sampleOpening(p){
     const angle=PI*smooth((p-.09)/.85),motion=smooth((p-.09)/.89);
-    const paper=leaves.map((_,j)=>{
-      const t=clamp((p-.23-.033*j)/.64);
-      return (.54-.071*j)*Math.pow(Math.sin(PI*t),2);
-    });
-    return {angle,latch:smooth(p/.14),camera:motion,paper};
+    return {angle,latch:smooth(p/.14),camera:motion};
   }
-  return {render,sampleOpening,resize:(w,h)=>renderer.setSize(w,h,false)};
+  // Some drivers return a valid context and no errors while drawing transparent
+  // frames. Check a small resting cover before removing the readable DOM edition.
+  renderer.setSize(144,144,false);
+  const idle=new Float32Array(leaves.length);
+  const sample=document.createElement('canvas');sample.width=sample.height=16;
+  const ctx=sample.getContext('2d',{willReadFrequently:true});
+  function hasInk(){
+    ctx.clearRect(0,0,16,16);ctx.drawImage(canvas,0,0,16,16);
+    const data=ctx.getImageData(0,0,16,16).data;
+    let opaque=0;
+    for(let i=3;i<data.length;i+=4)if(data[i]>220)opaque++;
+    return opaque>12;
+  }
+  function visibleCover(){
+    render({cover:0,latch:0,camera:0,turns:idle,bends:idle,corners:idle,zoom:0,pan:0},new Float32Array(16));
+    return hasInk();
+  }
+  if(!visibleCover()){
+    renderer.shadowMap.enabled=false;
+    if(!visibleCover()){renderer.dispose();throw Error('Драйвер вернул пустой кадр')}
+  }
+  let next=2;
+  function prefetch(){
+    if(disposed||next>=pages.length)return;
+    loadPrint(next++);setTimeout(prefetch,80);
+  }
+  return {render,hasInk,sampleOpening,prepare(i){if(i>=0&&i<pages.length)loadPrint(i)},
+    subscribe(fn){invalidate=fn;setTimeout(prefetch,150)},
+    dispose(){disposed=true;renderer.dispose();for(const t of prints)t?.dispose()},
+    resize:(w,h)=>renderer.setSize(w,h,false)};
 }

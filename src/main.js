@@ -1,7 +1,7 @@
-﻿'use strict';
+'use strict';
 const assets={"desk": "./assets/desk.webp", "art": [{"url": "./assets/illustration-1.webp", "name": "Тимофей за монитором", "alt": "Тимофей видит светящееся обращение на экране в заснеженной дежурке."}, {"url": "./assets/illustration-2.webp", "name": "Путь через Тарный лабиринт", "alt": "Посылка едет по извилистой ленте между заснеженными коробами."}, {"url": "./assets/illustration-3.webp", "name": "Морозное окно", "alt": "Свет новогоднего праздника за морозным окном."}], "scene": "./assets/scene.webp", "cover": "./assets/cover.webp", "binding": "./assets/binding.webp", "paper": "./assets/paper.webp", "prints": ["./assets/folio-1.webp", "./assets/folio-2.webp", "./assets/folio-3.webp", "./assets/folio-4.webp", "./assets/folio-5.webp", "./assets/folio-6.webp", "./assets/folio-7.webp", "./assets/folio-8.webp", "./assets/folio-9.webp", "./assets/folio-10.webp"], "hardware": "./assets/hardware.webp", "board": "./assets/board.webp", "edge": "./assets/edge.webp", "liner": "./assets/liner.webp"}, pages=[{"art": 0}, {"first": true, "text": ["В одном царстве, в Логистическом государстве жил-бил добрый молодец Тимофей. И вот в один вечер, когда огни гирлянды отражались в мониторе его компьютера, а поиск новых обращений длился необычайно долго, Тимофею пришло странное обращение: «В пункте выдачи застряла посылка с новогодним чудом, без него Нового года не будет! Прошу СРОЧНО включиться в работу старшего специалиста!».", "Тимофей не был старшим специалистом, он был простым Хранителем Троп. Так в Логистическом царстве звали саппортов: они помогали находить дорогу заблудившимся посылкам, когда те сбивались от привычного маршрута. Обращение показалось ему необычайно важным, и он захотел лично помочь чуду добраться до получателя!"]}, {"text": ["Три дня и три ночи призывал Тимофей пункт выдачи к ответу, а в ответ тишина, да и только. На третью ночь приснилось ему Мудрое древо NDD. И молвило ему древо: Если хочешь получить ответ от пункта выдачи, есть у тебя три дороги. На телефон позвонишь – автоответчика услышишь, на почту напишешь – придёт за тобой братство Контроля Качества и запишет тебя в боттом-лист, к капитану сходишь – подскажет он путь тебе. Ну конечно, как же Тимофей мог забыть! Когда ни одна инструкция древа не помогает, есть верный проводник – капитан."]}, {"text": ["Пришёл Тимофей к капитану, а тот ему и отвечает «А проверял ли ты этот пункт выдачи на смену юридического лица? Может ты взывал ПВЗ по старым данным, а надо было по новым?». А ведь и вправду не проверил он этот пункт выдачи как следует. Собрался Тимофей со всеми силами, побежал проверять данные пункта выдачи и нашёл и новый телефон для связи, и почту."]}, {"text": ["Обрадованный своей находке, набрал он заветные цифры – на другом конце провода после нескольких гудков, услышал он заветное «Алло». Рассказал Тимофей, что на пункте выдачи хранится новогоднее чудо и что его нужно срочно передать курьеру на доставку. Пообещал ему голос на другом конце, что отправит чудо сегодня же."]}, {"art": 1}, {"text": ["И отправилось новогоднее чудо сквозь Тарный лабиринт, где коробов было — видимо-невидимо. Ленты там вились, как тёмные реки, посылки теснились на каждом повороте, а посылки оттуда выбирались наружу не быстрее, чем сани из глубокого сугроба. Но чудо упрямо пробиралось дальше — ведь впереди его ждал чей-то Новый год.", "А впереди лежали Западные палаты подмен. Ходили легенды, будто некоторые коробки выходили оттуда странно полегчавшими, а вместо заветного подарка у них внутри могла плескаться одинокая бутылка воды или шуршать кулёк гречки. Поэтому новогоднее чудо прижало к себе свой ярлык покрепче и поспешило проскочить дальше!"]}, {"text": ["Всё это время Тимофей не отрывался от волшебной карты троп, где путь посылки отмечали огоньки сканировок. И вот последний огонёк замер у самого пункта выдачи. Тимофей заглянул в Книгу прибытия и увидел: новогоднее чудо уже стоит у порога, а имени его там нет. Тогда Хранитель Троп передал весточку на пункт выдачи и указал на потерявшийся след. Сотрудники сверились, вписали её в Книгу прибытия — и невидимые ворота наконец открылись."]}, {"art": 2}, {"text": ["Вскоре чудо оказалось у получателя, стоило получателю прижать посылку к груди, как в мире проснулся дух Нового года: гирлянда засияла теплее, запахло мандаринами, кто-то позвонил тем, кого любит, и в сердце снова стало светло. Оказалось, новогоднее чудо не лежало в коробке — оно проехало весь этот путь, чтобы напомнить: праздник приходит туда, где ждут, любят и помогают друг другу. И без маленького упрямого пути Тимофея этот Новый год мог просто не успеть постучаться в дверь."]}];
 const el=id=>document.getElementById(id);
-const small=matchMedia('(max-width:620px)'), motion={matches:false};
+const small=matchMedia('(max-width:620px)'), motion={matches:matchMedia('(prefers-reduced-motion: reduce)').matches};
 const root=document.documentElement;
 for(const name of ['desk','cover','binding','scene'])assets[name]=new URL(assets[name],document.baseURI).href;
 root.style.setProperty('--desk','url('+assets.desk+')');
@@ -15,10 +15,19 @@ scene.innerHTML='<i class="surround"></i><i class="still"></i><i class="seamligh
 volume.prepend(scene);
 function alignCover(){
  if(!volume.offsetWidth)return;
- const size=scene.offsetWidth,w=physical.offsetWidth,h=physical.offsetHeight;
- const sx=(volume.offsetWidth-size)/2-physical.offsetLeft,sy=(volume.offsetHeight-size)/2;
- const corners=[[515,166],[1135,274],[877,1006],[113,811]].map(([x,y])=>[sx+x/1254*size,sy+y/1254*size]);
- const local=[[w*.5,h*.007],[w*.996,h*.007],[w*.996,h*.958],[w*.5,h*.958]];
+ const w=physical.offsetWidth,h=physical.offsetHeight;
+ if(!w||!h)return;
+ // Match the resting Blender camera in CSS, including perspective division.
+ const width=Math.min(document.documentElement.clientWidth,1500),height=volume.offsetHeight+132;
+ const unit=v=>{const d=Math.hypot(...v);return v.map(n=>n/d)};
+ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ const dot=(a,b)=>a.reduce((v,n,i)=>v+n*b[i],0);
+ const view=unit([-.29,-.78,1]),right=unit(cross([-.22,1,0],view)),up=cross(view,right);
+ const lens=1/(2*Math.tan(Math.PI/15)),distance=Math.max(1.84,1.59*height/width)*lens;
+ const corners=[[-.01,.005],[1,.005],[1,-1.345],[-.01,-1.345]].map(([x,y])=>{
+  const delta=[x-.48,y+.67,.157-.052],scale=height*lens/(distance-dot(delta,view));
+  return [volume.offsetWidth/2+scale*dot(delta,right)-physical.offsetLeft,volume.offsetHeight/2-scale*dot(delta,up)-physical.offsetTop];
+ }); const local=[[w*.5,h*.007],[w*.996,h*.007],[w*.996,h*.958],[w*.5,h*.958]];
  const m=[];
  local.forEach(([x,y],i)=>{const [u,v]=corners[i];m.push([x,y,1,0,0,0,-u*x,-u*y,u],[0,0,0,x,y,1,-v*x,-v*y,v])});
  for(let c=0;c<8;c++){let k=c;for(let r=c+1;r<8;r++)if(Math.abs(m[r][c])>Math.abs(m[k][c]))k=r;[m[c],m[k]]=[m[k],m[c]];const a=m[c][c];for(let j=c;j<=8;j++)m[c][j]/=a;for(let r=0;r<8;r++)if(r!==c){const a=m[r][c];for(let j=c;j<=8;j++)m[r][j]-=a*m[c][j]}}
@@ -26,9 +35,17 @@ function alignCover(){
 }
 alignCover();window.addEventListener('resize',alignCover);
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-for(const [paragraph,pic,side] of [[1,0,'right'],[6,2,'left']]){
- const image=new Image();image.src=assets.art[pic].url;image.alt=assets.art[pic].name;
- image.className='story-picture picture-'+side;el('sheetcopy').children[paragraph].prepend(image);
+const copy=el('sheetcopy');copy.replaceChildren();
+const pictures=new Map([[1,0],[6,1],[9,2]]);
+for(const [i,page] of pages.entries()){
+ for(const [j,text] of (page.text||[]).entries()){
+  const paragraph=document.createElement('p');paragraph.textContent=text;
+  if(j===0&&pictures.has(i)){
+   const id=pictures.get(i),img=new Image();img.src=assets.art[id].url;img.alt=assets.art[id].alt;
+   img.className='story-picture '+(id===1?'picture-left':'picture-right');paragraph.prepend(img);
+  }
+  copy.append(paragraph);
+ }
 }
 const digits=i=>['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][i]||String(i+1);
 let illustrationId=0;
@@ -49,8 +66,32 @@ function fit(node){const ink=node.querySelector('.reading');if(!ink)return;let s
 function place(node,i){node.innerHTML=layoutPage(i);if(node.offsetWidth)fit(node)}
 function draw(){const single=step()===1;el('left').setAttribute('aria-hidden',String(single));if(single){el('left').replaceChildren();place(el('right'),index)}else{place(el('left'),index);place(el('right'),index+1)}const end=Math.min(index+step(),pages.length);el('count').textContent=(!single&&end>index+1?(index+1)+'–'+end:String(index+1))+' / '+pages.length;el('prev').disabled=index===0;el('next').disabled=end===pages.length}
 function sparks(n,soft=false){if(motion.matches)return;const rect=volume.getBoundingClientRect();for(let i=0;i<n;i++){const e=document.createElement('span');e.className='spark';e.setAttribute('aria-hidden','true');e.textContent=i%4?'✦':'❄';const x=rect.left+rect.width*(.27+Math.random()*.46),y=rect.top+rect.height*(.4+Math.random()*.38),dx=(Math.random()-.5)*(soft?150:420),dy=-(55+Math.random()*(soft?90:245));Object.assign(e.style,{left:x+'px',top:y+'px',fontSize:(7+Math.random()*12)+'px'});document.body.append(e);const a=e.animate([{opacity:0,transform:'scale(.3)'},{opacity:.95,offset:.22},{opacity:0,transform:'translate('+dx+'px,'+dy+'px) rotate(75deg) scale(.5)'}],{duration:900+Math.random()*700,delay:Math.random()*170,easing:'ease-out'});a.onfinish=()=>e.remove()}}
+ const sound=document.createElement('button');sound.className='ghost sound-toggle';sound.setAttribute('aria-pressed','true');sound.textContent='Звук включён';
+ let audible=true,audioCtx=null,noise=null;
+ function prepareAudio(){if(!audible)return;try{if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();noise=audioCtx.createBuffer(1,audioCtx.sampleRate,audioCtx.sampleRate);const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1}if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{})}catch{}}
+ function rustle(binding=false){if(!audible||!audioCtx||audioCtx.state!=='running')return;
+  const t=audioCtx.currentTime,d=binding?.86:.49,s=audioCtx.createBufferSource(),f=audioCtx.createBiquadFilter(),g=audioCtx.createGain();
+  s.buffer=noise;s.loop=true;f.type='bandpass';f.Q.value=binding?.85:1.2;f.frequency.setValueAtTime(binding?320:1700,t);f.frequency.exponentialRampToValueAtTime(binding?650:3400,t+d*.44);f.frequency.exponentialRampToValueAtTime(binding?250:1250,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(binding?.072:.042,t+d*.37);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(audioCtx.destination);s.start(t);s.stop(t+d);s.onended=()=>{s.disconnect();f.disconnect();g.disconnect()}
+ }
+ sound.onclick=()=>{audible=!audible;sound.textContent=audible?'Звук включён':'Звук выключен';sound.setAttribute('aria-pressed',String(audible));if(!audible&&audioCtx)audioCtx.suspend().catch(()=>{});else prepareAudio()};
+document.querySelector('.bar').insertBefore(sound,document.querySelector('.modes'));
+const motionButton=document.createElement('button');motionButton.className='ghost motion-toggle';sound.before(motionButton);
+let overrideMotion=false;
+function setMotion(value){
+ motion.matches=value;root.classList.toggle('quiet',value);
+ motionButton.setAttribute('aria-pressed',String(value));motionButton.textContent=value?'Включить полную анимацию':'Сократить движение';
+ const globe=document.querySelector('video.snow-globe');globe.autoplay=false;if(value||!sheet)globe.pause();else globe.play().catch(()=>{});
+ if(value&&state==='opening')skipIntro();
+}
+motionButton.onclick=()=>{overrideMotion=true;root.classList.add('motion-override');setMotion(!motion.matches)};
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{if(!overrideMotion)setMotion(e.matches)});
+setMotion(motion.matches);
+const skip=document.createElement('button');skip.className='ghost';skip.textContent='Пропустить вступление';skip.hidden=true;el('start').after(skip);
+let skipIntro=()=>finishCover(true);skip.onclick=()=>skipIntro();
+let interacted=false;
 // Build the faces once. During a turn the compositor moves only narrow textured bands.
-const turnTime=1680, introEnd=5480;
+const turnTime=860, introEnd=1980;
 const clamp=t=>Math.max(0,Math.min(1,t));
 const ease=t=>t*t*t*(t*(6*t-15)+10);
 const coverButton=el('coverButton');
@@ -131,7 +172,7 @@ function stopTurn(){
  physical.classList.remove('in-motion');
 }
 function setState(v){
- state=v;volume.className='volume '+v;spread.setAttribute('aria-hidden',String(v==='closed'||v==='closing'));
+ skip.hidden=v!=='opening';state=v;volume.className='volume '+v;spread.setAttribute('aria-hidden',String(v==='closed'||v==='closing'));
  coverButton.disabled=v!=='closed';el('start').hidden=v!=='closed';el('controls').hidden=v!=='opened';
 }
 function peek(on){if(state==='closed')volume.classList.toggle('peek',on)}
@@ -141,48 +182,39 @@ hit.addEventListener('pointerleave',()=>peek(false));
 coverButton.addEventListener('focus',()=>peek(coverButton.matches(':focus-visible')));
 coverButton.addEventListener('blur',()=>peek(false));
 function later(stamp,ms,fn){setTimeout(()=>{if(revision===stamp)fn()},ms)}
-function openBook(){
- if(state!=='closed')return;stopTurn();alignCover();
- const stamp=revision,from=getComputedStyle(board).transform;
- index=0;
- if(motion.matches){setState('opened');draw();el('next').focus({preventScroll:true});return}
- // The printed left page is the lining of the cover until it reaches the table.
- place(el('left'),6);place(el('right'),7);
- const cameraStart=getComputedStyle(physical).transform;
- setState('opening');
- const cameraEnd=getComputedStyle(physical).getPropertyValue('--reading-view').trim();
- const flight=physical.animate([{transform:cameraStart},{transform:cameraEnd}],{delay:400,duration:3900,fill:'both',easing:'cubic-bezier(.44,0,.22,1)'});
- const hinge={duration:2600,fill:'both',easing:'cubic-bezier(.42,0,.29,1)'};
- const angle=from==='none'?0:Math.atan2(new DOMMatrix(from).m31,new DOMMatrix(from).m11)*180/Math.PI;
- openingAnimations.push(flight,board.animate([{transform:'rotateY('+angle+'deg)'},{transform:'rotateY(-179.9deg)'}],hinge));
- openingAnimations.push(el('left').animate([{transform:'rotateY('+(180+angle)+'deg)'},{transform:'rotateY(0deg)'}],hinge));
- openingAnimations.push(shadow.animate([{opacity:.44,transform:'scaleX(.98)'},{opacity:.34,transform:'scaleX(.43)',offset:.43},{opacity:0,transform:'scaleX(.06)'}],hinge));
- later(stamp,1450,()=>sparks(12,true));
- // Three overlapping leaves land in order, ending on the opening illustration.
- for(let j=0;j<3;j++){
-  later(stamp,2090+j*530,()=>{
-   const face=6-j*2,verso=j===2&&step()===1?0:face-1;
-   const leaf=makeSheet(-1,face,verso,8);
-   intro.push(leaf);place(el('left'),face-2);
-   leaf.play(1,.96).then(()=>{if(revision===stamp){place(el('right'),verso);leaf.remove()}}).catch(()=>{});
-  });
- }
- later(stamp,introEnd,()=>{
-  setState('opened');draw();
-  openingAnimations.forEach(a=>a.cancel());openingAnimations=[];intro.forEach(s=>s.remove());intro=[];
-  el('next').focus({preventScroll:true});
- });
+function finishCover(open){
+ stopTurn();index=0;setState(open?'opened':'closed');draw();
+ (open?el('next'):el('start')).focus({preventScroll:true});
 }
-function shut(){
- stopTurn();index=0;setState('closed');coverButton.focus({preventScroll:true});volume.classList.remove('peek');
+function travelCover(open){
+ stopTurn();interacted=true;volume.dataset.engine='dom';el('bookmode').classList.add('bound-fallback');alignCover();prepareAudio();rustle(true);
+ if(motion.matches){finishCover(open);return}
+ const stamp=revision,from=getComputedStyle(physical).transform;
+ const rotation=getComputedStyle(board).transform;const angle=open&&rotation!=='none'?Math.atan2(new DOMMatrix(rotation).m31,new DOMMatrix(rotation).m11)*180/Math.PI:open?0:-179.9;
+ const begin=()=>{if(revision!==stamp)return;
+  index=0;draw();
+  const duration=open?introEnd:1450;
+  const opts={duration,fill:'both',easing:'cubic-bezier(.42,0,.24,1)'};
+  const destination=open?getComputedStyle(physical).getPropertyValue('--reading-view').trim():getComputedStyle(physical).getPropertyValue('--rest').trim();
+  const end=open?-179.9:0;
+  openingAnimations.push(physical.animate([{transform:from},{transform:destination}],opts),
+   board.animate([{transform:'rotateY('+angle+'deg)'},{transform:'rotateY('+end+'deg)'}],opts),
+   el('left').animate([{transform:'rotateY('+(180+angle)+'deg)'},{transform:'rotateY('+(180+end)+'deg)'}],opts));
+  later(stamp,duration,()=>finishCover(open));
+ };
+ setState(open?'opening':'closing');
+ if(!open&&index){const leaf=makeSheet(-1,index,0,8);intro.push(leaf);leaf.play(1,2.4).catch(()=>{});later(stamp,365,()=>{leaf.remove();begin()})}
+ else begin();
 }
+function openBook(){if(state==='closed')travelCover(true)}
+function shut(){if(state==='opened')travelCover(false)}
 function beginTurn(dir){
  const target=index+dir*step();if(sheet||state!=='opened'||activeLeaf||target<0||target>=pages.length)return null;
  if(motion.matches){index=target;draw();return null}
  const mobile=step()===1;
  const front=dir>0?(mobile?index:index+1):(mobile?target:index);
  const back=dir>0?target:(mobile?target:target+1);
- activeLeaf=makeSheet(dir,front,back);physical.classList.add('in-motion');
+ prepareAudio();rustle();activeLeaf=makeSheet(dir,front,back);physical.classList.add('in-motion');
  if(dir>0)place(el('right'),mobile?target:target+1);
  else if(!mobile)place(el('left'),target);
  return {leaf:activeLeaf,target,dir};
@@ -200,30 +232,30 @@ function visibleRect(){return (step()===1?el('right'):spread).getBoundingClientR
 spread.addEventListener('pointerdown',e=>{
  if(e.button!==0||state!=='opened'||activeLeaf)return;
  const r=visibleRect(),u=(e.clientX-r.left)/r.width;
- if(u>.22&&u<.78)return;
- const dir=u>.5?1:-1;if(index+dir*step()<0||index+dir*step()>=pages.length)return;
- gesture={x:e.clientX,y:e.clientY,dir,id:e.pointerId,progress:0,action:null};
+ if(!e.isPrimary)return;
+ const dir=u>.5?1:-1;
+ gesture={x:e.clientX,y:e.clientY,dir,tap:u<.13||u>.87,swiped:false,id:e.pointerId,progress:0,action:null};
  spread.setPointerCapture(e.pointerId);
 });
 spread.addEventListener('pointermove',e=>{
  if(!gesture||gesture.id!==e.pointerId)return;
- const dx=(gesture.x-e.clientX)*gesture.dir,dy=e.clientY-gesture.y;
+ const delta=gesture.x-e.clientX,dy=e.clientY-gesture.y;if(!gesture.action&&Math.abs(delta)>12&&Math.abs(delta)>Math.abs(dy)*1.5){gesture.dir=Math.sign(delta);gesture.swiped=true}const dx=delta*gesture.dir;
  if(!gesture.action&&Math.abs(dy)>18&&Math.abs(dy)>Math.abs(dx)){gesture=null;return}
- if(!gesture.action&&dx>7&&!motion.matches)gesture.action=beginTurn(gesture.dir);
+ if(!gesture.action&&gesture.swiped&&!motion.matches)gesture.action=beginTurn(gesture.dir);
  if(gesture.action){gesture.progress=clamp(dx/(el('right').offsetWidth*.86));gesture.action.leaf.seek(gesture.progress)}
 });
 function release(e,cancel){
  if(!gesture||gesture.id!==e.pointerId)return;
  const g=gesture;gesture=null;if(spread.hasPointerCapture(e.pointerId))spread.releasePointerCapture(e.pointerId);
- if(g.action)finishTurn(g.action,!cancel&&g.progress>.19);else if(!cancel)turn(g.dir);
+ if(g.action)finishTurn(g.action,!cancel&&g.progress>.19);else if(!cancel&&(g.swiped?Math.abs(e.clientX-g.x)>40:g.tap&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<10))turn(g.dir);
 }
-spread.addEventListener('pointerup',e=>release(e,false));spread.addEventListener('pointercancel',e=>release(e,true));
+spread.addEventListener('lostpointercapture',e=>release(e,true));spread.addEventListener('pointerup',e=>release(e,false));spread.addEventListener('pointercancel',e=>release(e,true));
 
 
-function switchMode(useSheet){if(sheet===useSheet)return;stopTurn();if(state==='opening')setState('opened');sheet=useSheet;el('bookmode').hidden=sheet;el('sheetmode').hidden=!sheet;el('modeBook').setAttribute('aria-pressed',String(!sheet));el('modeSheet').setAttribute('aria-pressed',String(sheet));if(!sheet){alignCover();if(state==='opened')draw()}window.scrollTo(0,0)}
+function switchMode(useSheet){if(sheet===useSheet)return;stopTurn();if(state==='opening')setState('opened');if(state==='closing'){index=0;setState('closed')}sheet=useSheet;const globe=document.querySelector('video.snow-globe');if(sheet&&!motion.matches)globe.play().catch(()=>{});else globe.pause();el('bookmode').hidden=sheet;el('sheetmode').hidden=!sheet;el('modeBook').setAttribute('aria-pressed',String(!sheet));el('modeSheet').setAttribute('aria-pressed',String(sheet));if(!sheet){alignCover();if(state==='opened')draw()}window.scrollTo(0,0)}
 el('coverButton').onclick=el('start').onclick=openBook;el('close').onclick=shut;el('prev').onclick=()=>turn(-1);el('next').onclick=()=>turn(1);el('modeBook').onclick=()=>switchMode(false);el('modeSheet').onclick=()=>switchMode(true);el('showArt').onchange=e=>el('sheetmode').classList.toggle('no-art',!e.target.checked);el('print').onclick=()=>window.print();
 document.addEventListener('keydown',e=>{if(sheet||state!=='opened')return;if(['ArrowLeft','ArrowRight','Escape'].includes(e.key)){e.preventDefault();if(e.key==='Escape')shut();else turn(e.key==='ArrowRight'?1:-1)}});
-let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(volume.dataset.engine==='webgl'||sheet||state==='closed')return;if(activeLeaf)stopTurn();index=Math.floor(index/step())*step();draw()},100)});
+let resizeTimer,previousStep=step(),portraitPage=null;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(volume.dataset.engine==='webgl'||sheet||state==='closed')return;if(activeLeaf)stopTurn();const stride=step();if(stride!==previousStep){if(stride===2){portraitPage=index;index-=index%2}else if(portraitPage!==null&&Math.floor(portraitPage/2)===Math.floor(index/2)){index=portraitPage}previousStep=stride}draw()},100)});
 
 
 
@@ -231,30 +263,19 @@ let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);
 async function installBookScene(){
  const canvas=document.createElement('canvas');
  const {makeRenderer}=await import('./volume.js');
- const engine=await makeRenderer(canvas,assets,small.matches);
+ const engine=await makeRenderer(canvas,assets,small.matches,pages);
+ if(interacted||canvas.getContext('webgl2')?.isContextLost()){engine.dispose();return}
 
  const n=Math.floor((pages.length-1)/2),H=1.34;
  const turns=new Float32Array(n),bends=new Float32Array(n),corners=new Float32Array(n);
- let k=0,mode='closed',elapsedStart=0,cover=0,camera=0,hover=0,latch=0,aim=0,hoverSheet=-1,hoverSign=0;
- let drag=null,landing=null,autoStart=false,lastFrame=0,raf=0,near=false,ready=false,low=small.matches;
- let zoom=0,pan=1,dragAim=0,dragSpeed=0,dragTime=0,focusPage=1,sceneFrames=[];
+ let k=0,mode='closed',elapsedStart=0,cover=0,camera=0,hover=0,latch=0,aim=0,hoverSheet=-1;
+ let drag=null,landing=null,lastFrame=0,raf=0,near=small.matches,ready=false,low=small.matches;
+ let zoom=Number(near),pan=0,dragAim=0,dragSpeed=0,dragTime=0,focusPage=0,focusFrom=null,sceneFrames=[];
  const screenMat=new Float32Array(16);
  canvas.className='book-render';canvas.tabIndex=0;canvas.setAttribute('role','group');canvas.setAttribute('aria-label','Интерактивная книга. Открыть клавишей Enter, листать стрелками.');
  const narr=document.createElement('div');narr.className='sr';narr.setAttribute('aria-live','polite');volume.append(narr);
- const sound=document.createElement('button');sound.className='ghost sound-toggle';sound.setAttribute('aria-pressed','true');sound.textContent='Звук включён';
  const zoomButton=document.createElement('button');zoomButton.className='ghost zoom-button';zoomButton.textContent='Крупнее';
- el('controls').append(zoomButton);document.querySelector('.bar').insertBefore(sound,document.querySelector('.modes'));
- let reduced=false;
- const motionButton=document.createElement('button');motionButton.className='ghost motion-toggle';motionButton.textContent='Сократить движение';motionButton.setAttribute('aria-pressed','false');sound.before(motionButton);
- motionButton.onclick=()=>{reduced=!reduced;motionButton.setAttribute('aria-pressed',String(reduced));motionButton.textContent=reduced?'Включить полную анимацию':'Сократить движение';requestDraw()};
- let audible=true,audioCtx=null,noise=null;
- function prepareAudio(){if(!audible)return;try{if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();noise=audioCtx.createBuffer(1,audioCtx.sampleRate,audioCtx.sampleRate);const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1}if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{})}catch{}}
- function rustle(binding=false){if(!audible||!audioCtx||audioCtx.state!=='running')return;
-  const t=audioCtx.currentTime,d=binding?.86:.49,s=audioCtx.createBufferSource(),f=audioCtx.createBiquadFilter(),g=audioCtx.createGain();
-  s.buffer=noise;s.loop=true;f.type='bandpass';f.Q.value=binding?.85:1.2;f.frequency.setValueAtTime(binding?320:1700,t);f.frequency.exponentialRampToValueAtTime(binding?650:3400,t+d*.44);f.frequency.exponentialRampToValueAtTime(binding?250:1250,t+d);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(binding?.072:.042,t+d*.37);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(audioCtx.destination);s.start(t);s.stop(t+d);s.onended=()=>{s.disconnect();f.disconnect();g.disconnect()}
- }
- sound.onclick=()=>{audible=!audible;sound.textContent=audible?'Звук включён':'Звук выключен';sound.setAttribute('aria-pressed',String(audible));if(!audible&&audioCtx)audioCtx.suspend().catch(()=>{});else prepareAudio()};
+ el('controls').append(zoomButton);
  const diffuse=document.createElement('div');diffuse.className='winter-air';diffuse.setAttribute('aria-hidden','true');
  const fairyLights=document.createElement('div');fairyLights.className='folio-lights';fairyLights.setAttribute('aria-hidden','true');
  for(let i=0;i<4;i++)fairyLights.append(document.createElement('i'));volume.append(fairyLights);
@@ -265,68 +286,69 @@ async function installBookScene(){
   if(!volume.offsetWidth)return;
   const w=Math.min(document.documentElement.clientWidth,1500),h=volume.offsetHeight+132;
   canvas.style.width=w+'px';canvas.style.height=h+'px';canvas.style.left=((volume.offsetWidth-w)/2)+'px';canvas.style.top='-66px';
-  const dpr=Math.min(devicePixelRatio||1,low?1.35:1.85);
+  const dpr=Math.min(devicePixelRatio||1,low?1.1:1.85);
   const width=Math.round(w*dpr),height=Math.round(h*dpr);
   if(canvas.width!==width||canvas.height!==height)engine.resize(width,height);
   requestDraw();
  }
  function updateUI(){
-  index=k*2;setState(mode);volume.dataset.scene=mode;
+  index=k*2;engine.prepare(index);engine.prepare(index+1);setState(mode);volume.dataset.scene=mode;
   el('prev').disabled=k===0&&(!near||focusPage===0);
   el('next').disabled=k===n&&(!near||focusPage===1);
-  const end=Math.min(index+2,pages.length);el('count').textContent=(index+1)+'–'+end+' / '+pages.length;
+  const end=Math.min(index+2,pages.length);el('count').textContent=(near?String(index+(focusFrom??focusPage)+1):(index+1)+'–'+end)+' / '+pages.length;
   narr.textContent=mode==='opened'?pages.slice(index,end).map(p=>p.text?p.text.join(' '):assets.art[p.art].name).join(' '):'';
-  zoomButton.hidden=!small.matches;zoomButton.textContent=near?'Весь разворот':'Крупнее';
+  zoomButton.hidden=!(small.matches||matchMedia('(pointer:coarse)').matches||near);zoomButton.textContent=near?'Весь разворот':'Крупнее';
   canvas.setAttribute('aria-label',mode==='closed'?'Открыть книгу «Хранитель Троп»':'Книга «Хранитель Троп». Стрелки листают страницы. Escape закрывает книгу.');
  }
  function requestDraw(){if(ready&&!raf&&!sheet&&!document.hidden)raf=requestAnimationFrame(frame)}
  function pose(t){
   if(mode==='opening'||mode==='closing'){
-   const opening=mode==='opening',p=clamp((t-elapsedStart)/(reduced?1:opening?3950:2450));
+   const opening=mode==='opening',p=clamp((t-elapsedStart)/(motion.matches?1:opening?2100:1800));
    if(opening){
     const shot=engine.sampleOpening(p);
     camera=shot.camera;cover=shot.angle+initialLift*(1-shot.angle/Math.PI);latch=Math.max(initialLatch,shot.latch);
-    for(let i=0;i<n;i++){turns[i]=shot.paper[i]||0;corners[i]=-.3+i*.19;bends[i]=0}
+    for(let i=0;i<n;i++){turns[i]=0;corners[i]=-.3+i*.19;bends[i]=0}
    }else{
-    camera=1-ease(p);cover=Math.PI*(1-ease(clamp((p-.04)/.92)));latch=1-ease(clamp((p-.54)/.45));
-    for(let i=0;i<n;i++)turns[i]=i<closingK?1-ease(clamp((p-(closingK-1-i)*.024)/.72)):0;
+    camera=1-ease(p);cover=Math.PI*(1-ease(clamp((p-(closingK?.29:.04))/(closingK?.68:.92))));latch=1-ease(clamp((p-.54)/.45));
+    for(let i=0;i<n;i++)turns[i]=i<closingK?1-ease(clamp((p-(closingK-1-i)*.016)/.24)):0;
    }
    if(p>=1){mode=opening?'opened':'closed';k=0;turns.fill(0);hover=0;aim=0;camera=opening?1:0;cover=opening?Math.PI:0;updateUI();if(opening)el('next').focus({preventScroll:true});else canvas.focus({preventScroll:true})}
   }
  }
  let initialLift=0,initialLatch=0,closingK=0;
- function openScene(){if(mode!=='closed')return;prepareAudio();initialLift=cover;initialLatch=latch;elapsedStart=performance.now();mode='opening';updateUI();if(audioCtx?.state==='suspended'&&audible)audioCtx.resume().then(()=>rustle(true)).catch(()=>{});else rustle(true);requestDraw()}
- function closeScene(){if(mode!=='opened'||landing||drag)return;prepareAudio();closingK=k;mode='closing';elapsedStart=performance.now();near=false;hoverSheet=-1;updateUI();rustle(true);requestDraw()}
+ function openScene(){if(mode!=='closed')return;near=small.matches;focusFrom=null;focusPage=0;pan=0;zoom=Number(near);prepareAudio();initialLift=cover;initialLatch=latch;elapsedStart=performance.now();mode='opening';updateUI();if(audioCtx?.state==='suspended'&&audible)audioCtx.resume().then(()=>rustle(true)).catch(()=>{});else rustle(true);requestDraw()}
+ function closeScene(){if(mode!=='opened'||landing||drag)return;prepareAudio();closingK=k;mode='closing';elapsedStart=performance.now();near=false;focusFrom=null;hoverSheet=-1;updateUI();rustle(true);requestDraw()}
  function startLanding(j,end,v=0){
   const from=turns[j],distance=end-from;
-  const duration=reduced?1:Math.max(300,1680*Math.pow(Math.abs(distance),.70));
+  const duration=motion.matches?1:Math.max(160,860*Math.pow(Math.abs(distance),.70));
   // Monotone cubic Hermite release retains velocity towards the resting side.
   const tangent=Math.sign(distance)*Math.min(Math.max(0,Math.sign(distance)*v)*duration,Math.abs(distance)*2.65);
   landing={j,end,from,tangent,duration,start:performance.now()};el('count').textContent='Листаем…';rustle();requestDraw();
  }
- function turnScene(dir){if(mode!=='opened'||landing||drag)return;
-  if(near&&((dir>0&&focusPage===0)||(dir<0&&focusPage===1))){focusPage=1-focusPage;updateUI();sizeCanvas();requestDraw();return}
+ function turnScene(dir){if(mode!=='opened'||landing||drag||focusFrom!==null)return;
+  if(near&&((dir>0&&focusPage===0)||(dir<0&&focusPage===1))){focusFrom=focusPage;focusPage=1-focusPage;updateUI();sizeCanvas();requestDraw();return}
   const j=dir>0?k:k-1;if(j<0||j>=n)return;prepareAudio();hoverSheet=-1;
-  corners[j]=dir>0?.48:-.48;focusPage=dir>0?0:1;startLanding(j,dir>0?1:0);
+  corners[j]=dir>0?.48:-.48;startLanding(j,dir>0?1:0);
  }
  function frame(t){
   raf=0;if(!ready||sheet||document.hidden)return;
   const dt=lastFrame?Math.min(.10,(t-lastFrame)/1000):.016;lastFrame=t;
   pose(t);let moving=mode==='opening'||mode==='closing';
-  if(mode==='closed'){hover=damp(hover,aim,dt,.20);cover=hover*8.6*Math.PI/180;latch=damp(latch,aim,dt,.16);moving=Math.abs(hover-aim)>.0006;
+  if(mode==='closed'){if(motion.matches)aim=0;hover=damp(hover,aim,dt,.20);cover=hover*8.6*Math.PI/180;latch=damp(latch,aim,dt,.16);moving=Math.abs(hover-aim)>.0006;
    for(let j=0;j<n;j++){turns[j]=j<3?hover*(.025-j*.008):0;corners[j]=-.28+j*.2}}
   if(mode==='opened'){
-   for(let i=0;i<n;i++){const goal=hoverSheet===i&&!landing&&!drag?.82:0;const b=damp(bends[i],goal,dt,.12);moving||=Math.abs(b-goal)>.002;bends[i]=b}
-   if(drag&&drag.started){turns[drag.j]=damp(turns[drag.j],dragAim,dt,.042);moving=true}
-   if(landing){const a=landing,x=clamp((t-a.start)/a.duration);
+   for(let i=0;i<n;i++){const goal=!motion.matches&&hoverSheet===i&&!landing&&!drag?.82:0;const b=damp(bends[i],goal,dt,.12);moving||=Math.abs(b-goal)>.002;bends[i]=b}
+   if(drag&&drag.started&&drag.j!=null){turns[drag.j]=damp(turns[drag.j],dragAim,dt,.042);moving=true}
+   if(landing){const a=landing,x=motion.matches?1:clamp((t-a.start)/a.duration);
     const hermite=a.from+(a.end-a.from)*(3*x*x-2*x*x*x)+a.tangent*(x*x*x-2*x*x+x);
     turns[a.j]=clamp(hermite);moving=true;
-    if(x===1){k=a.j+a.end;turns[a.j]=a.end;landing=null;updateUI();if(near)sizeCanvas()}
+    if(x===1){if(k!==a.j+a.end)focusPage=a.end?0:1;k=a.j+a.end;turns[a.j]=a.end;landing=null;updateUI();if(near)sizeCanvas()}
    }
   }
-  zoom=damp(zoom,near?1:0,dt,.19);pan=damp(pan,focusPage,dt,.22);moving||=Math.abs(zoom-(near?1:0))>.001||Math.abs(pan-focusPage)>.001;
+  zoom=motion.matches?Number(near):damp(zoom,near?1:0,dt,.16);pan=motion.matches?focusPage:damp(pan,focusPage,dt,.15);moving||=Math.abs(zoom-(near?1:0))>.001||Math.abs(pan-focusPage)>.001;
+  if(focusFrom!==null&&Math.abs(pan-focusPage)<.015){focusFrom=null;updateUI()}
   engine.render({cover,latch,camera,turns,bends,corners,zoom,pan},screenMat);
-  const lit=mode==='opened'&&!moving&&!drag&&!landing&&(k===0||k===n)&&!reduced;
+  const lit=mode==='opened'&&!moving&&!drag&&!landing&&(k===0||k===n)&&!motion.matches;
   fairyLights.classList.toggle('lit',lit);
   if(lit){
    const box=volume.getBoundingClientRect(),spots=k===0?[[.85,.30],[.79,.32],[.74,.34],[.51,.34]]:[[.66,.47],[.61,.48],[.54,.50],[.48,.49]];
@@ -353,64 +375,82 @@ async function installBookScene(){
   if(hoverSheet>=0)corners[j]=pt.y>.5?1:-1;canvas.style.cursor=valid?'grab':'default';requestDraw();
  }
  let coverPress=null;
- canvas.addEventListener('pointermove',e=>{
-  if(coverPress?.id===e.pointerId&&Math.hypot(e.clientX-coverPress.x,e.clientY-coverPress.y)>10)coverPress=null;
-  if(!drag){pointHover(e);return}if(e.pointerId!==drag.id)return;
-  const dx=e.clientX-drag.x,dy=e.clientY-drag.y,j=drag.j;
-  if(!drag.started&&Math.abs(dy)>18&&Math.abs(dy)>Math.abs(dx)*1.4){drag=null;return}
-  if(Math.abs(dx)>4&&!drag.started){drag.started=true;el('count').textContent='Листаем…';canvas.setPointerCapture(e.pointerId);prepareAudio();canvas.style.cursor='grabbing'}
-  if(drag.started){const now=performance.now(),next=clamp(drag.source-dx/drag.width);dragSpeed=damp(dragSpeed,(next-dragAim)/Math.max(1,now-dragTime),Math.min(.16,(now-dragTime)/1000),.038);dragTime=now;dragAim=next;corners[j]=clamp(hitPoint(e.clientX,e.clientY).y)*2-1;requestDraw()}
- });
  canvas.addEventListener('pointerdown',e=>{
-  if(e.button!==0||!e.isPrimary||landing||drag)return;const pt=hitPoint(e.clientX,e.clientY);
-  if(mode==='closed'){
-   if(e.isPrimary&&pt.x>-.02&&pt.x<1.06&&pt.y>-.02&&pt.y<1.05){
-    coverPress={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);
-   }
-   return;
-  }
-  if(mode!=='opened'||Math.abs(pt.x)>1.04||pt.y<-.02||pt.y>1.02)return;
-  let j=pt.x>0?k:k-1;if(j<0||j>=n){if(near){focusPage=1-focusPage;updateUI();sizeCanvas()}return}
+  if(e.button!==0||!e.isPrimary||drag||landing||focusFrom!==null)return;
+  const pt=hitPoint(e.clientX,e.clientY);
+  if(pt.y<-.02||pt.y>1.02||Math.abs(pt.x)>1.04)return;
+  if(mode==='closed'){if(pt.x>=0)coverPress={id:e.pointerId,x:e.clientX,y:e.clientY};return}
+  if(mode!=='opened')return;
   const edge=screenPoint(.96,.65,.075),spine=screenPoint(0,.65,.075);
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,j,source:turns[j],started:false,width:Math.max(100,Math.abs(edge.x-spine.x)*1.33)};
-  corners[j]=pt.y>.5?1:-1;dragAim=turns[j];dragTime=performance.now();dragSpeed=0;hoverSheet=-1;canvas.setPointerCapture(e.pointerId);
+  const u=near?(focusPage?pt.x:pt.x+1):(pt.x+1)/2;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,j:null,started:false,tap:u<.13?-1:u>.87?1:0,
+   width:Math.max(100,Math.abs(edge.x-spine.x)*1.25)};
+  canvas.setPointerCapture(e.pointerId);
+ });
+ canvas.addEventListener('pointermove',e=>{
+  if(coverPress&&Math.hypot(e.clientX-coverPress.x,e.clientY-coverPress.y)>9)coverPress=null;
+  if(!drag){pointHover(e);return}if(e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.started){
+   if(Math.abs(dy)>9&&Math.abs(dy)>=Math.abs(dx)){drag=null;return}
+   if(Math.abs(dx)<12||Math.abs(dx)<1.5*Math.abs(dy))return;
+   const dir=dx<0?1:-1;drag.dir=dir;drag.started=true;drag.distance=0;
+   if(near&&((dir===1&&focusPage===0)||(dir===-1&&focusPage===1)))return;
+   const j=dir>0?k:k-1;if(j<0||j>=n){drag=null;return}
+   drag.j=j;drag.source=turns[j];dragAim=drag.source;dragTime=performance.now();dragSpeed=0;
+   hoverSheet=-1;el('count').textContent='Листаем…';
+  }
+  drag.distance=-drag.dir*dx;
+  if(drag.j==null)return;
+  dragAim=clamp(drag.source-dx/drag.width);corners[drag.j]=2*clamp(hitPoint(e.clientX,e.clientY).y)-1;requestDraw();
  });
  function release(e,cancel){
-  if(coverPress?.id===e.pointerId){
-   coverPress=null;
-   if(!cancel&&mode==='closed'&&!sheet)openScene();
-   return;
-  }
-  if(!drag||drag.id!==e.pointerId)return;const g=drag;drag=null;if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);
-  const force=dragSpeed*Math.exp(-(performance.now()-dragTime)/105),predicted=dragAim+force*150;
-  const end=cancel?g.source:g.started?(predicted>.51?1:0):1-g.source;
-  prepareAudio();canvas.style.cursor='grab';startLanding(g.j,end,force);
+  if(coverPress?.id===e.pointerId){coverPress=null;if(!cancel&&mode==='closed'&&!sheet)openScene();return}
+  if(!drag||drag.id!==e.pointerId)return;const g=drag;drag=null;
+  if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);
+  if(!g.started){if(!cancel&&g.tap)turnScene(g.tap);return}
+  const commit=!cancel&&g.distance>Math.max(32,g.width*.20);
+  if(g.j==null){if(commit)turnScene(g.dir);return}
+  startLanding(g.j,commit?1-g.source:g.source);
  }
  canvas.addEventListener('pointerup',e=>release(e,false));canvas.addEventListener('pointercancel',e=>release(e,true));
  canvas.addEventListener('lostpointercapture',e=>release(e,true));
  window.addEventListener('blur',()=>{coverPress=null;if(drag)release({pointerId:drag.id},true)});
  canvas.addEventListener('pointerleave',()=>{aim=0;hoverSheet=-1;volume.classList.remove('peek');requestDraw()});
  canvas.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&mode==='closed'){e.preventDefault();openScene()}});
- zoomButton.onclick=()=>{near=!near;focusPage=0;updateUI();sizeCanvas()};
+ zoomButton.onclick=()=>{if(landing||drag)return;near=!near;updateUI();sizeCanvas()};
+ const prior={openBook,shut,turn,switchMode,skipIntro};
+ skipIntro=()=>{if(mode==='opening'){elapsedStart=-1e9;pose(performance.now());requestDraw()}};
+ function usePrintedEdition(){
+  if(!ready)return;
+  ready=false;cancelAnimationFrame(raf);engine.dispose();
+  const page=k*2+(near?focusPage:0);canvas.remove();narr.remove();diffuse.remove();fairyLights.remove();zoomButton.remove();
+  openBook=prior.openBook;shut=prior.shut;turn=prior.turn;switchMode=prior.switchMode;skipIntro=prior.skipIntro;
+  el('bookmode').classList.replace('gpu-book','bound-fallback');volume.dataset.engine='dom';physical.removeAttribute('aria-hidden');
+  index=step()===1?page:page-page%2;setState(mode==='closed'?'closed':'opened');draw();
+  el('start').onclick=openBook;el('modeSheet').onclick=()=>switchMode(true);el('modeBook').onclick=()=>switchMode(false);el('close').onclick=shut;
+  delete window.bookPreview;
+ }
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();usePrintedEdition()});
  const initialState=state;
  stopTurn();
  const oldSwitch=switchMode;switchMode=function(v){
   if(v===sheet)return;
   if(mode==='opening'||mode==='closing'){const opened=mode==='opening';mode=opened?'opened':'closed';cover=opened?Math.PI:0;camera=opened?1:0;k=0;turns.fill(0)}
-  if(landing){k=landing.j+landing.end;turns[landing.j]=landing.end;landing=null}
-  if(drag){turns[drag.j]=drag.source;drag=null}
+  if(focusFrom!==null){focusPage=pan=focusFrom;focusFrom=null}
+  if(landing){turns[landing.j]=landing.j<k?1:0;landing=null}
+  if(drag){if(drag.j!=null)turns[drag.j]=drag.source;drag=null}
   oldSwitch(v);updateUI();if(!sheet){sizeCanvas();requestDraw()}
  };
  el('modeSheet').onclick=()=>switchMode(true);el('modeBook').onclick=()=>switchMode(false);
  turn=turnScene;shut=closeScene;openBook=openScene;el('next').onclick=()=>turn(1);el('prev').onclick=()=>turn(-1);el('close').onclick=shut;el('start').onclick=openBook;
- window.addEventListener('resize',()=>{if(!small.matches)near=false;sizeCanvas();updateUI()});document.addEventListener('visibilitychange',()=>{lastFrame=0;requestDraw()});
+ window.addEventListener('resize',()=>{if(ready){sizeCanvas();if(!landing&&!drag)updateUI()}});document.addEventListener('visibilitychange',()=>{lastFrame=0;requestDraw()});
  volume.append(canvas);volume.dataset.engine='webgl';
  // setState updates the motion class on the volume; use a persistent ancestor for rendering.
- el('bookmode').classList.add('gpu-book');el('physical').setAttribute('aria-hidden','true');ready=true;
+ el('bookmode').classList.replace('bound-fallback','gpu-book');el('physical').setAttribute('aria-hidden','true');ready=true;
  if(initialState==='opening'){mode='opening';elapsedStart=performance.now()}else if(initialState==='opened'){mode='opened';cover=Math.PI;camera=1;k=Math.min(n,Math.floor(index/2));for(let j=0;j<k;j++)turns[j]=1}
- sizeCanvas();updateUI();requestDraw();
+ engine.subscribe(requestDraw);sizeCanvas();updateUI();requestDraw();
+ requestAnimationFrame(()=>{if(ready&&small.matches&&!sheet&&!engine.hasInk())usePrintedEdition()});
  window.bookPreview={get status(){return {mode,k,turns:[...turns],bends:[...bends],cover,camera,low,drag:!!drag,landing:!!landing}},screenPoint,requestDraw};
 }
-installBookScene().catch(e=>{console.warn('Используется резервная анимация книги.',e.message)});
-
-
+installBookScene().catch(e=>{volume.dataset.engine='dom';el('bookmode').classList.add('bound-fallback');console.warn('Используется резервная анимация книги.',e.message)});
