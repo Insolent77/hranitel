@@ -1,5 +1,5 @@
-﻿import * as T from 'three';
-import { paintPage } from './edition.js';
+import * as T from 'three';
+import { paintPage } from './edition.js?v=panorama';
 
 export function paperTexture(page,index,assets,onChange){
   const canvas=document.createElement('canvas');
