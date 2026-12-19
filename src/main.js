@@ -1,3 +1,4 @@
+import {animated,illustration} from './living.js';
 import {sky,cabin,boy} from './cuts.js';
 import { festiveBack } from './greeting.js';
 import { paintPage } from './edition.js?v=paper3';
@@ -156,7 +157,25 @@ clothImage.onload=()=>{
  root.style.setProperty('--greeting','url('+back.toDataURL('image/webp',.94)+')');
 };
 clothImage.src='./assets/miracle.webp';
-let printedBack=false,prologue=false;
+let printedBack=false,prologue=false,stageTimer=0;
+function printedStage(backwards){
+  if(stageTimer||activeLeaf)return;
+  rustle(true);volume.classList.add('fold-stage');
+  const stamp=revision;
+  stageTimer=setTimeout(()=>{
+    stageTimer=0;
+    if(stamp!==revision)return;
+    showStage(false);
+    const leaf=makeSheet(backwards?-1:1,backwards?0:-1,backwards?-1:0);
+    activeLeaf=leaf;
+    el('left').replaceChildren();
+    leaf.play().then(()=>{
+      if(stamp!==revision)return;
+      leaf.remove();activeLeaf=null;
+      volume.classList.remove('fold-stage');showStage(backwards);draw();
+    }).catch(()=>{});
+  },backwards?0:680);
+}
 const stageCard=document.createElement('div');stageCard.className='stage-card';stageCard.alt='Тимофей, Мудрое древо и новогодняя посылка';stageCard.setAttribute('role','img');stageCard.setAttribute('aria-label',stageCard.alt);
 for(const [i,points] of [sky,cabin,boy].entries()){
  const piece=new Image();piece.src='./assets/pop-up.png';piece.alt='';
@@ -196,7 +215,7 @@ function pageFace(number,side){
  if(!surfaceCache.has(key)){
   const face=document.createElement('div');face.className='paper-print '+side;
   face.style.width=w+'px';face.style.height=h+'px';measure.append(face);
-  place(face,number);face.remove();surfaceCache.set(key,face);
+  if(number<0)face.style.background="#f7e5bf";else place(face,number);face.remove();surfaceCache.set(key,face);
  }
  return surfaceCache.get(key);
 }
@@ -255,6 +274,7 @@ function makeSheet(direction,frontPage,backPage,bandCount=12){
  return {host,master,seek,play,remove};
 }
 function stopTurn(){
+ clearTimeout(stageTimer);stageTimer=0;volume.classList.remove("fold-stage");
  revision++;clearTimeout(closingTimer);gesture=null;
  openingAnimations.forEach(a=>a.cancel());openingAnimations=[];
  intro.forEach(s=>s.remove());intro=[];if(activeLeaf)activeLeaf.remove();activeLeaf=null;
@@ -296,9 +316,9 @@ function travelCover(open){
  else begin();
 }
 function openBook(){if(state==='closed')travelCover(true)}
-function shut(){showStage(false);if(printedBack)setPrintedBack(false);if(state==='opened')travelCover(false)}
+function shut(){clearTimeout(stageTimer);stageTimer=0;showStage(false);if(printedBack)setPrintedBack(false);if(state==='opened')travelCover(false)}
 function beginTurn(dir){
- const target=index+dir*step();if(prologue||printedBack||sheet||state!=='opened'||activeLeaf||target<0||target>=pages.length)return null;
+ const target=index+dir*step();if(stageTimer||prologue||printedBack||sheet||state!=='opened'||activeLeaf||target<0||target>=pages.length)return null;
 
  const mobile=step()===1;
  const front=dir>0?(mobile?index:index+1):(mobile?target:index);
@@ -318,8 +338,9 @@ function finishTurn(action,complete){
 }
 function turn(dir){
  if(state!=='opened'||activeLeaf||sheet)return;
- if(dir<0&&index===0){shut();return}
- if(prologue){showStage(false);rustle();draw();return}
+ if(stageTimer)return;
+ if(prologue&&dir<0){shut();return}
+ if(prologue||dir<0&&index===0){printedStage(!prologue);return}
  if(printedBack||dir>0&&index+step()>=pages.length){
   rustle(true);setPrintedBack(dir>0);return;
  }
@@ -351,6 +372,11 @@ spread.addEventListener('lostpointercapture',e=>release(e,true));spread.addEvent
 
 function switchMode(useSheet){if(sheet===useSheet)return;stopTurn();if(state==='opening')setState('opened');if(state==='closing'){index=0;setState('closed')}sheet=useSheet;sound.hidden=sheet;if(!sheet)voice.pause();syncSound();const globe=document.querySelector('video.snow-globe');if(sheet)globe.play().catch(()=>{});else globe.pause();el('bookmode').hidden=sheet;el('sheetmode').hidden=!sheet;el('modeBook').setAttribute('aria-pressed',String(!sheet));el('modeSheet').setAttribute('aria-pressed',String(sheet));if(!sheet){alignCover();if(state==='opened')draw()}window.scrollTo(0,0)}
 el('coverButton').onclick=el('start').onclick=openBook;el('close').onclick=shut;el('prev').onclick=()=>turn(-1);el('next').onclick=()=>turn(1);el('modeBook').onclick=()=>switchMode(false);el('modeSheet').onclick=()=>switchMode(true);
+el('fullBook').onclick=()=>{
+  switchMode(false);
+  el(state==='closed'?'start':'next').focus({preventScroll:true});
+};
+switchMode(true);
 document.addEventListener('keydown',e=>{if(sheet||state!=='opened')return;if(['ArrowLeft','ArrowRight','Escape'].includes(e.key)){e.preventDefault();if(e.key==='Escape')shut();else turn(e.key==='ArrowRight'?1:-1)}});
 let resizeTimer,previousStep=step(),portraitPage=null;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(volume.dataset.engine==='webgl'||sheet||state==='closed')return;if(activeLeaf)stopTurn();const stride=step();if(stride!==previousStep){if(stride===2){portraitPage=index;index-=index%2}else if(portraitPage!==null&&Math.floor(portraitPage/2)===Math.floor(index/2)){index=portraitPage}previousStep=stride}draw()},100)});
 
@@ -359,13 +385,13 @@ let resizeTimer,previousStep=step(),portraitPage=null;window.addEventListener('r
 // The scene is expressed in page widths; the spine is x=0 and the table is z=0.
 async function installBookScene(){
  const canvas=document.createElement('canvas');
- const {makeRenderer}=await import('./volume.js?v=fold4');
+ const {makeRenderer}=await import('./volume.js?v=alive1');
  const engine=await makeRenderer(canvas,assets,small.matches,pages);
  if(interacted||canvas.getContext('webgl2')?.isContextLost()){engine.dispose();return}
 
  const n=Math.floor((pages.length-1)/2),H=1.34;
  const turns=new Float32Array(n),bends=new Float32Array(n),corners=new Float32Array(n);
- let pop=0,popStart=null;
+ let pop=0,popStart=null,flyTurn=0,returning=false,nextPaint=0;
  let k=0,mode='closed',elapsedStart=0,cover=0,camera=0,hover=0,latch=0,aim=0,hoverSheet=-1;
  let drag=null,landing=null,lastFrame=0,raf=0,near=small.matches,ready=false,low=small.matches;
  let zoom=Number(near),pan=0,dragAim=0,dragSpeed=0,dragTime=0,focusPage=0,focusFrom=null,sceneFrames=[];
@@ -426,12 +452,12 @@ async function installBookScene(){
    rustle(true);updateUI();requestDraw();
  }
  let initialLift=0,initialLatch=0,closingK=0;
- function openScene(){if(mode!=='closed')return;showStage(true);popStart=null;near=false;focusFrom=null;focusPage=0;pan=0;zoom=Number(near);prepareAudio();initialLift=cover;initialLatch=latch;elapsedStart=performance.now();mode='opening';updateUI();if(audioCtx?.state==='suspended'&&audible)audioCtx.resume().then(()=>rustle(true)).catch(()=>{});else rustle(true);requestDraw()}
+ function openScene(){if(mode!=='closed')return;showStage(true);popStart=null;flyTurn=0;near=false;focusFrom=null;focusPage=0;pan=0;zoom=Number(near);prepareAudio();initialLift=cover;initialLatch=latch;elapsedStart=performance.now();mode='opening';updateUI();if(audioCtx?.state==='suspended'&&audible)audioCtx.resume().then(()=>rustle(true)).catch(()=>{});else rustle(true);requestDraw()}
  function closeScene(){
   if(mode!=='opened'||landing||drag)return;
   if(rearTarget){closeAfterBack=true;if(rearProgress===1)flipBack(false);return}
   if(rearProgress>0)return;
-  popStart=null;showStage(false);prepareAudio();closingK=k;mode='closing';elapsedStart=performance.now();near=false;focusFrom=null;hoverSheet=-1;updateUI();rustle(true);requestDraw()}
+  if(popStart!==null)return;showStage(false);prepareAudio();closingK=k;mode='closing';elapsedStart=performance.now();near=false;focusFrom=null;hoverSheet=-1;updateUI();rustle(true);requestDraw()}
  function startLanding(j,end,v=0){
   hoverSheet=-1;
   const from=turns[j],distance=end-from;
@@ -443,8 +469,11 @@ async function installBookScene(){
  function turnScene(dir){if(mode!=='opened'||landing||drag||focusFrom!==null)return;
   if(rearProgress!==Number(rearTarget))return;
   if(popStart!==null)return;
-  if(dir<0&&k===0&&(!near||focusPage===0)){closeScene();return}
-  if(prologue){hoverSheet=-1;popStart=performance.now();rustle();requestDraw();return}
+  if(prologue&&dir<0){closeScene();return}
+  if(prologue||dir<0&&k===0&&(!near||focusPage===0)){
+    returning=!prologue;near=false;hoverSheet=-1;popStart=performance.now();
+    el('count').textContent='Листаем…';rustle(true);requestDraw();return
+  }
   if(rearTarget){if(dir<0)flipBack(false);return}
   if(dir>0&&k===n&&(!near||focusPage===1)){flipBack(true);return}
   if(near&&((dir>0&&focusPage===0)||(dir<0&&focusPage===1))){focusFrom=focusPage;focusPage=1-focusPage;updateUI();sizeCanvas();requestDraw();return}
@@ -467,8 +496,9 @@ async function installBookScene(){
    }
   }
   if(popStart!==null){
-   pop=1-ease(clamp((t-popStart)/850));moving=true;
-   if(!pop){popStart=null;showStage(false);near=small.matches;updateUI()}
+   const phase=clamp((t-popStart)/1590),q=returning?1-phase:phase;
+   pop=1-ease(clamp(q/.48));flyTurn=ease(clamp((q-.48)/.52));moving=true;
+   if(phase===1){popStart=null;showStage(returning);near=!returning&&small.matches;updateUI()}
   }
   zoom=damp(zoom,near?1:0,dt,.16);pan=damp(pan,focusPage,dt,.15);moving||=Math.abs(zoom-(near?1:0))>.001||Math.abs(pan-focusPage)>.001;
   if(focusFrom!==null&&Math.abs(pan-focusPage)<.015){focusFrom=null;updateUI()}
@@ -478,8 +508,11 @@ async function installBookScene(){
     moving=true;
     if(rearProgress===1&&rearTarget&&closeAfterBack)flipBack(false);else if(!rearProgress&&!rearTarget&&closeAfterBack){closeAfterBack=false;closeScene()}
   }
-  engine.render({cover,latch,camera,turns,bends,corners,zoom,pan,pop,back:rearProgress},screenMat);
-  if(!moving&&(mode==='closed'||rearTarget))requestDraw();
+  const reading=mode==='opened'&&!rearTarget&&!rearProgress&&!drag&&!moving&&!landing;
+  if(reading&&t<nextPaint){requestDraw();return}
+  if(reading)nextPaint=t+30;
+  engine.render({cover,latch,camera,turns,bends,corners,zoom,pan,pop,flyTurn,seconds:reading?t/1000:null,reading:reading&&!prologue?2*k:-1,back:rearProgress},screenMat);
+  if(reading||!moving&&(mode==='closed'||rearTarget))requestDraw();
   const lit=!prologue&&!rearTarget&&mode==='opened'&&!moving&&!drag&&!landing&&(k===0||k===n);
   fairyLights.classList.toggle('lit',lit);
   if(lit){
@@ -500,7 +533,7 @@ async function installBookScene(){
  function pointHover(e){
   const pt=hitPoint(e.clientX,e.clientY);
   if(mode==='closed'){aim=pt.x>=-.02&&pt.x<=1.05&&pt.y>=-.02&&pt.y<=1.05&&e.pointerType!=='touch'?1:0;volume.classList.toggle('peek',!!aim);canvas.style.cursor=aim?'pointer':'default';requestDraw();return}
-  if(mode!=='opened'||landing||drag||prologue||rearTarget||rearProgress>0)return;
+  if(mode!=='opened'||popStart!==null||landing||drag||prologue||rearTarget||rearProgress>0)return;
   const j=pt.x>0?k:k-1,abs=Math.abs(pt.x);
   const valid=j>=0&&j<n&&abs<1.04&&pt.y>-.025&&pt.y<1.025;
   hoverSheet=valid&&abs>.66&&(pt.y<.29||pt.y>.71)&&e.pointerType!=='touch'?j:-1;
@@ -510,6 +543,7 @@ async function installBookScene(){
  canvas.addEventListener('pointerdown',e=>{
   if(e.button!==0||!e.isPrimary||drag||landing||focusFrom!==null||rearProgress!==Number(rearTarget))return;
   const pt=hitPoint(e.clientX,e.clientY);
+  if(popStart!==null)return;
   if(!prologue&&(pt.y<-.02||pt.y>1.02||Math.abs(pt.x)>1.04))return;
   if(mode==='closed'){if(pt.x>=0)coverPress={id:e.pointerId,x:e.clientX,y:e.clientY};return}
   if(mode!=='opened')return;
@@ -574,6 +608,7 @@ async function installBookScene(){
   if(focusFrom!==null){focusPage=pan=focusFrom;focusFrom=null}
   if(landing){turns[landing.j]=landing.j<k?1:0;landing=null}
   if(drag){if(drag.j!=null)turns[drag.j]=drag.source;drag=null}
+  if(popStart!==null){popStart=null;pop=prologue?1:0;flyTurn=1-pop;near=!prologue&&small.matches}
   rearProgress=Number(rearTarget);closeAfterBack=false;oldSwitch(v);updateUI();if(!sheet){sizeCanvas();requestDraw()}
  };
  el('modeSheet').onclick=()=>switchMode(true);el('modeBook').onclick=()=>switchMode(false);
@@ -587,4 +622,26 @@ async function installBookScene(){
  requestAnimationFrame(()=>{if(ready&&small.matches&&!sheet&&!engine.hasInk())usePrintedEdition()});
  window.bookPreview={get status(){return {mode,k,rearProgress,turns:[...turns],bends:[...bends],cover,camera,low,drag:!!drag,landing:!!landing}},screenPoint,requestDraw};
 }
+// Printed edition: animate only the currently exposed illustrations.
+const livePrints=new Map();
+setInterval(()=>{
+ if(sheet||document.hidden||volume.dataset.engine!=='dom'||state!=='opened'||printedBack||activeLeaf||stageTimer)return;
+ const now=performance.now()/1000;
+ for(const img of (prologue?stageCard:spread).querySelectorAll('img')){
+   const i=prologue?-1:Number(img.dataset.folio);
+   if(!img.naturalWidth||i!==-1&&!animated.includes(i))continue;
+   if(!livePrints.has(i))livePrints.set(i,illustration(img,i));
+   const art=livePrints.get(i);art.paint(now);
+   if(i===-1){
+     let clone=img.nextElementSibling;
+     if(clone?.tagName!=='CANVAS'){
+       clone=document.createElement('canvas');clone.width=1536;clone.height=1024;
+       clone.style.cssText=img.style.cssText;img.after(clone);img.style.visibility='hidden';
+     }
+     clone.getContext('2d').drawImage(art.canvas,0,0);
+   }else if(!art.canvas.isConnected){
+     art.canvas.className='edition';art.canvas.setAttribute('aria-hidden','true');img.after(art.canvas);
+   }
+ }
+},40);
 installBookScene().catch(e=>{volume.dataset.engine='dom';el('bookmode').classList.add('bound-fallback');console.warn('Используется резервная анимация книги.',e.message)});

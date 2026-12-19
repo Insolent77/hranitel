@@ -49,3 +49,9 @@
 @media print{
   .reading{width:210mm;min-height:296.8mm;box-shadow:none;animation:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
+
+#bookmode[hidden]{display:none}
+#fullBook{display:flex;align-items:center;justify-content:center;gap:12px;margin:22px auto 0;max-width:100%;border-radius:40px;padding:14px 24px;font:600 16px Georgia,serif;background:linear-gradient(#216053,#113b34);border:1px solid #e8c986;color:#fff4d6;box-shadow:0 6px 21px #190b0799;transition:transform .28s,box-shadow .28s}
+#fullBook:hover{transform:translateY(-2px);box-shadow:0 4px 20px #ecbb6466}
+#fullBook span{font-size:21px}
+@media print{#fullBook{display:none}}

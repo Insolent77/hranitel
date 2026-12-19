@@ -1,4 +1,5 @@
-import {theatre} from './theatre.js';
+import {animated,illustration} from './living.js';
+import {theatre} from './theatre.js?v=alive1';
 import { festiveBack } from './greeting.js';
 import {paperTexture} from './paper.js?v=paper3';
 import * as T from 'three';
@@ -25,9 +26,20 @@ export async function makeRenderer(canvas,assets,mobile,pages){
   ]);
   let invalidate=()=>{},disposed=false;
   const prints=Array(pages.length),materials=new Map();
+  const live=new Map();
+  function animatePage(i,seconds){
+    if(!animated.includes(i)||!prints[i])return;
+    const texture=prints[i];
+    if(!live.has(i)){
+      const animation=illustration(texture.image,i);
+      live.set(i,animation);
+      texture.image=animation.canvas;texture.generateMipmaps=false;texture.minFilter=T.LinearFilter;
+    }
+    live.get(i).paint(seconds);texture.needsUpdate=true;
+  }
   function loadPrint(i){
     if(prints[i]||disposed)return;
-    const t=paperTexture(pages[i],i,assets,()=>invalidate());
+    const t=paperTexture(pages[i],i,assets,()=>{live.get(i)?.paint(performance.now()/1000);invalidate()});
     t.anisotropy=Math.min(mobile?2:8,renderer.capabilities.getMaxAnisotropy());
     prints[i]=t;
     const m=materials.get(i);
@@ -125,6 +137,26 @@ export async function makeRenderer(canvas,assets,mobile,pages){
     const o=new T.Mesh(g,mat);o.receiveShadow=true;o.castShadow=true;parent.add(o);return o;
   }
   const pasted=face(template,0,true,lid);pasted.position.z=-.0138;
+  // Stiff unnumbered flyleaf. Its reverse carries the first illustration.
+  const fly=template.clone(),fp=fly.attributes.position;
+  const ivory=new T.MeshStandardMaterial({color:0xf8e9ca,roughness:.93});
+  const inside=ivory.clone();inside.side=T.BackSide;
+  const recto=new T.Mesh(fly,ivory),verso=new T.Mesh(fly,pasted.material.clone());
+  verso.material.map=prints[0];recto.castShadow=verso.receiveShadow=recto.receiveShadow=true;
+  recto.frustumCulled=verso.frustumCulled=false;scene.add(recto,verso);
+  function flyleaf(progress){
+    const moving=progress>0&&progress<1;
+    recto.visible=verso.visible=moving;
+    if(!moving)return;
+    const turn=PI*progress,curl=Math.sin(turn);
+    for(let i=0;i<fp.count;i++){
+      const x=template.attributes.position.getX(i),y=fp.getY(i);
+      const angle=turn+.29*curl*(1-x+y*.18);
+      const rise=.048+.082*(1-Math.exp(-11*x))+.078*x/.13*Math.exp(1-x/.13);
+      fp.setXYZ(i,-0.0001+x*Math.cos(angle),y,mix(rise,.029,progress)+x*Math.sin(angle));
+    }
+    fp.needsUpdate=true;fly.computeVertexNormals();
+  }
   const endpaper=template.clone(),ep=endpaper.attributes.position;
   for(let i=0;i<ep.count;i++)ep.setZ(i,.032);
   ep.needsUpdate=true;endpaper.computeVertexNormals();
@@ -188,13 +220,16 @@ export async function makeRenderer(canvas,assets,mobile,pages){
   for(const l of leaves){l.x=new Float32Array((cols+1)*(rows+1));l.z=l.x.slice()}
   const target=new T.Vector3(),forward=new T.Vector3(),mirror=new T.Matrix4().makeScale(1,-1,1);
   const vp=new T.Matrix4();
-  function render({cover,latch,camera:travel,turns,bends,corners,zoom,pan,pop=0,back=0},matrix){
+  function render({cover,latch,camera:travel,turns,bends,corners,zoom,pan,pop=0,flyTurn=1,seconds=null,reading=-1,back=0},matrix){
     time.value=performance.now()/1000;
     rear.rotation.y=-PI*back;
     rear.position.z=.165*smooth(back);
     const stage=smooth(pop);
-    raise(stage);
-    blankPaper.value=smooth(pop*3);
+    raise(stage,seconds);
+    if(seconds!=null&&reading>=0){animatePage(reading,seconds);animatePage(reading+1,seconds)}
+    flyleaf(flyTurn);
+    blankPaper.value=flyTurn===0?1:0;
+    pasted.material=flyTurn>0&&flyTurn<1?inside:materials.get(0);
     const opened=(1-Math.cos(cover))*.5;
     lid.rotation.y=-cover;lid.position.z=mix(.144,.015,opened);
     lever.rotation.y=-1.52*latch*(1-smooth((cover-.62)/1.47));
