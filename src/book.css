@@ -145,3 +145,11 @@ body:before{filter:blur(28px) brightness(.29);transform:scale(1.12)}
 }
 @media screen and (max-width:620px){.sheet{padding:18px}.sheet .sheetcopy{font-size:16px;line-height:1.5}.story-picture{max-width:30%;height:auto}.winter-heading{gap:10px}.fir-spray{width:19mm}}
 @media print{.sheet{padding:9mm 14mm 7mm;background:white}.sheet .sheetcopy{font-size:10.6pt;line-height:1.3}.sheet .sheetfoot{display:none}}
+
+/* The first paint uses the same bound volume as the interactive scene. */
+.bookmode:not(.gpu-book) .volume.closed .physical,
+.bookmode:not(.gpu-book) .volume.closed .tableau i{opacity:0}
+.bookmode:not(.gpu-book) .volume.closed::after{
+ content:"";position:absolute;inset:2% 5%;pointer-events:none;
+ background:url("../assets/bound-volume.webp") center / contain no-repeat;
+}

@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 const assets={"desk": "./assets/desk.webp", "art": [{"url": "./assets/illustration-1.webp", "name": "Тимофей за монитором", "alt": "Тимофей видит светящееся обращение на экране в заснеженной дежурке."}, {"url": "./assets/illustration-2.webp", "name": "Путь через Тарный лабиринт", "alt": "Посылка едет по извилистой ленте между заснеженными коробами."}, {"url": "./assets/illustration-3.webp", "name": "Морозное окно", "alt": "Свет новогоднего праздника за морозным окном."}], "scene": "./assets/scene.webp", "cover": "./assets/cover.webp", "binding": "./assets/binding.webp", "paper": "./assets/paper.webp", "prints": ["./assets/folio-1.webp", "./assets/folio-2.webp", "./assets/folio-3.webp", "./assets/folio-4.webp", "./assets/folio-5.webp", "./assets/folio-6.webp", "./assets/folio-7.webp", "./assets/folio-8.webp", "./assets/folio-9.webp", "./assets/folio-10.webp"], "hardware": "./assets/hardware.webp", "board": "./assets/board.webp", "edge": "./assets/edge.webp", "liner": "./assets/liner.webp"}, pages=[{"art": 0}, {"first": true, "text": ["В одном царстве, в Логистическом государстве жил-бил добрый молодец Тимофей. И вот в один вечер, когда огни гирлянды отражались в мониторе его компьютера, а поиск новых обращений длился необычайно долго, Тимофею пришло странное обращение: «В пункте выдачи застряла посылка с новогодним чудом, без него Нового года не будет! Прошу СРОЧНО включиться в работу старшего специалиста!».", "Тимофей не был старшим специалистом, он был простым Хранителем Троп. Так в Логистическом царстве звали саппортов: они помогали находить дорогу заблудившимся посылкам, когда те сбивались от привычного маршрута. Обращение показалось ему необычайно важным, и он захотел лично помочь чуду добраться до получателя!"]}, {"text": ["Три дня и три ночи призывал Тимофей пункт выдачи к ответу, а в ответ тишина, да и только. На третью ночь приснилось ему Мудрое древо NDD. И молвило ему древо: Если хочешь получить ответ от пункта выдачи, есть у тебя три дороги. На телефон позвонишь – автоответчика услышишь, на почту напишешь – придёт за тобой братство Контроля Качества и запишет тебя в боттом-лист, к капитану сходишь – подскажет он путь тебе. Ну конечно, как же Тимофей мог забыть! Когда ни одна инструкция древа не помогает, есть верный проводник – капитан."]}, {"text": ["Пришёл Тимофей к капитану, а тот ему и отвечает «А проверял ли ты этот пункт выдачи на смену юридического лица? Может ты взывал ПВЗ по старым данным, а надо было по новым?». А ведь и вправду не проверил он этот пункт выдачи как следует. Собрался Тимофей со всеми силами, побежал проверять данные пункта выдачи и нашёл и новый телефон для связи, и почту."]}, {"text": ["Обрадованный своей находке, набрал он заветные цифры – на другом конце провода после нескольких гудков, услышал он заветное «Алло». Рассказал Тимофей, что на пункте выдачи хранится новогоднее чудо и что его нужно срочно передать курьеру на доставку. Пообещал ему голос на другом конце, что отправит чудо сегодня же."]}, {"art": 1}, {"text": ["И отправилось новогоднее чудо сквозь Тарный лабиринт, где коробов было — видимо-невидимо. Ленты там вились, как тёмные реки, посылки теснились на каждом повороте, а посылки оттуда выбирались наружу не быстрее, чем сани из глубокого сугроба. Но чудо упрямо пробиралось дальше — ведь впереди его ждал чей-то Новый год.", "А впереди лежали Западные палаты подмен. Ходили легенды, будто некоторые коробки выходили оттуда странно полегчавшими, а вместо заветного подарка у них внутри могла плескаться одинокая бутылка воды или шуршать кулёк гречки. Поэтому новогоднее чудо прижало к себе свой ярлык покрепче и поспешило проскочить дальше!"]}, {"text": ["Всё это время Тимофей не отрывался от волшебной карты троп, где путь посылки отмечали огоньки сканировок. И вот последний огонёк замер у самого пункта выдачи. Тимофей заглянул в Книгу прибытия и увидел: новогоднее чудо уже стоит у порога, а имени его там нет. Тогда Хранитель Троп передал весточку на пункт выдачи и указал на потерявшийся след. Сотрудники сверились, вписали её в Книгу прибытия — и невидимые ворота наконец открылись."]}, {"art": 2}, {"text": ["Вскоре чудо оказалось у получателя, стоило получателю прижать посылку к груди, как в мире проснулся дух Нового года: гирлянда засияла теплее, запахло мандаринами, кто-то позвонил тем, кого любит, и в сердце снова стало светло. Оказалось, новогоднее чудо не лежало в коробке — оно проехало весь этот путь, чтобы напомнить: праздник приходит туда, где ждут, любят и помогают друг другу. И без маленького упрямого пути Тимофея этот Новый год мог просто не успеть постучаться в дверь."]}];
 const el=id=>document.getElementById(id);
 const small=matchMedia('(max-width:620px)'), motion={matches:false};
@@ -230,14 +230,14 @@ let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);
 // The scene is expressed in page widths; the spine is x=0 and the table is z=0.
 async function installBookScene(){
  const canvas=document.createElement('canvas');
- const {makeRenderer}=await import('./renderer.js');
+ const {makeRenderer}=await import('./volume.js');
  const engine=await makeRenderer(canvas,assets,small.matches);
- const {meshes,scalar,paint}=engine;
+
  const n=Math.floor((pages.length-1)/2),H=1.34;
  const turns=new Float32Array(n),bends=new Float32Array(n),corners=new Float32Array(n);
  let k=0,mode='closed',elapsedStart=0,cover=0,camera=0,hover=0,latch=0,aim=0,hoverSheet=-1,hoverSign=0;
  let drag=null,landing=null,autoStart=false,lastFrame=0,raf=0,near=false,ready=false,low=small.matches;
- let restView,readView,zoomLeft,zoomRight,zoom=0,pan=1,dragAim=0,dragSpeed=0,dragTime=0,focusPage=1,sceneFrames=[];
+ let zoom=0,pan=1,dragAim=0,dragSpeed=0,dragTime=0,focusPage=1,sceneFrames=[];
  const screenMat=new Float32Array(16);
  canvas.className='book-render';canvas.tabIndex=0;canvas.setAttribute('role','group');canvas.setAttribute('aria-label','Интерактивная книга. Открыть клавишей Enter, листать стрелками.');
  const narr=document.createElement('div');narr.className='sr';narr.setAttribute('aria-live','polite');volume.append(narr);
@@ -261,12 +261,6 @@ async function installBookScene(){
  for(let i=0;i<16;i++){const dot=document.createElement('i');dot.style.cssText='left:'+((i*37)%99)+'%;animation-delay:-'+((i*13)%21)+'s;animation-duration:'+(15+i%7)+'s';diffuse.append(dot)}volume.prepend(diffuse);
  function damp(a,b,dt,t){return b+(a-b)*Math.exp(-dt/t)}
  const lerp=(a,b,t)=>a+(b-a)*t;
- function projectGround(points,zX,zY,zW){
-  const source=[[0,0],[1,0],[1,H],[0,H]],m=[];
-  for(let i=0;i<4;i++){const[x,y]=source[i],[u,v]=points[i];m.push([x,y,1,0,0,0,-u*x,-u*y,u],[0,0,0,x,y,1,-v*x,-v*y,v])}
-  for(let c=0;c<8;c++){let k=c;for(let r=c+1;r<8;r++)if(Math.abs(m[r][c])>Math.abs(m[k][c]))k=r;[m[c],m[k]]=[m[k],m[c]];const q=m[c][c];for(let j=c;j<=8;j++)m[c][j]/=q;for(let r=0;r<8;r++)if(r!==c){const d=m[r][c];for(let j=c;j<=8;j++)m[r][j]-=d*m[c][j]}}
-  const [a,b,c,d,e,f,g,h]=m.map(r=>r[8]);return new Float32Array([a,d,0,g,b,e,0,h,zX,zY,-.58,zW,c,f,0,1])
- }
  function sizeCanvas(){
   if(!volume.offsetWidth)return;
   const w=Math.min(document.documentElement.clientWidth,1500),h=volume.offsetHeight+132;
@@ -274,16 +268,6 @@ async function installBookScene(){
   const dpr=Math.min(devicePixelRatio||1,low?1.35:1.85);
   const width=Math.round(w*dpr),height=Math.round(h*dpr);
   if(canvas.width!==width||canvas.height!==height)engine.resize(width,height);
-  const sceneSize=scene.offsetWidth,offX=(w-sceneSize)/2,offY=(h-sceneSize)/2;
-  const ndc=(x,y)=>[x*2/w-1,1-y*2/h];
-  const photo=[[515,166],[1135,274],[877,1006],[113,811]].map(([x,y])=>ndc(offX+x*sceneSize/1254,offY+y*sceneSize/1254));
-  restView=projectGround(photo,-.36*sceneSize/w,1.16*sceneSize/h,-.10);
-  // Place the top face, rather than the bottom board, on the four photographed corners.
-  const closedZ=.102+n*.008;restView[12]-=restView[8]*closedZ;restView[13]-=restView[9]*closedZ;restView[15]-=restView[11]*closedZ;
-  const unit=Math.min(w*.45,(h*.835)/H);
-  function openView(scale,shift){const a=unit*scale;const pts=[[0,0],[1,0],[1,H],[0,H]].map(([x,y])=>ndc(w/2+(x-shift)*a+(y-H/2)*a*.027,h*.51+(y-H/2)*a*.98-x*a*.025));return projectGround(pts,-.04,.16*a*2/h,-.085)}
-  const magnify=Math.min(1.95,(h*.86/H)/unit);
-  readView=openView(1,0);zoomLeft=openView(magnify,-.51);zoomRight=openView(magnify,.51);
   requestDraw();
  }
  function updateUI(){
@@ -305,7 +289,7 @@ async function installBookScene(){
     for(let i=0;i<n;i++){turns[i]=shot.paper[i]||0;corners[i]=-.3+i*.19;bends[i]=0}
    }else{
     camera=1-ease(p);cover=Math.PI*(1-ease(clamp((p-.04)/.92)));latch=1-ease(clamp((p-.54)/.45));
-    for(let i=0;i<n;i++)turns[i]=i<closingK?1-ease(clamp((p-i*.022)/.86)):0;
+    for(let i=0;i<n;i++)turns[i]=i<closingK?1-ease(clamp((p-(closingK-1-i)*.024)/.72)):0;
    }
    if(p>=1){mode=opening?'opened':'closed';k=0;turns.fill(0);hover=0;aim=0;camera=opening?1:0;cover=opening?Math.PI:0;updateUI();if(opening)el('next').focus({preventScroll:true});else canvas.focus({preventScroll:true})}
   }
@@ -325,52 +309,6 @@ async function installBookScene(){
   const j=dir>0?k:k-1;if(j<0||j>=n)return;prepareAudio();hoverSheet=-1;
   corners[j]=dir>0?.48:-.48;focusPage=dir>0?0:1;startLanding(j,dir>0?1:0);
  }
- function drawScene(t,depth=false){
-  const easedZoom=ease(zoom);
-  for(let a=0;a<16;a++)screenMat[a]=lerp(restView[a],lerp(readView[a],lerp(zoomLeft[a],zoomRight[a],pan),easedZoom),camera);
-  screenMat[13]-=.12*Math.sin(Math.PI*camera);
-  if(zoom<.01&&camera>0){
-   // Keep the entire upright board and the pointed corners inside the camera frustum.
-   for(const x of [Math.min(0,Math.cos(cover))-.02,1.015]){
-    const z=.14+.93*Math.sin(cover),top=-.025,w=screenMat[3]*x+screenMat[7]*top+screenMat[11]*z+screenMat[15];
-    screenMat[9]=Math.min(screenMat[9],(.947*w-screenMat[1]*x-screenMat[5]*top-screenMat[13])/z);
-   }
-  }
-  engine.begin(screenMat,depth);
-  scalar('clockTime',t*.001);scalar('coverAmount',latch);scalar('emission',mode==='closed'?hover:0);scalar('shadowPass',0);scalar('reverseSurface',0);
-  const sum=turns.reduce((a,b)=>a+b,0),rTop=.045+(n-sum)*.007+.042*(1-camera),lTop=.016+sum*.006;
-  // Only the two exposed resting faces may contribute ink or cast a shadow.
-  let leftRest=-1,rightRest=n;
-  for(let j=0;j<n;j++){if(turns[j]===1&&bends[j]<.002)leftRest=j;if(turns[j]===0&&bends[j]<.002)rightRest=Math.min(rightRest,j)}
-  function rigid(a,z,width,thickness){scalar('angle',a);scalar('base',z);scalar('span',width);scalar('thick',thickness)}
-  function edges(mat){for(let side=2;side<=5;side++)paint(meshes.flat,side,mat,mat===2?'edge':'paper')}
-  rigid(0,0,1.13,0);if(!depth&&camera>.03)paint(meshes.flat,9,0,'paper');
-  rigid(0,.015,1.008,.022);paint(meshes.flat,1,1,'board');edges(3);
-  rigid(0,rTop,.977,rTop-.014);paint(meshes.flat,1,0,'liner');edges(2);
-  if(cover>Math.PI*.98&&sum>.002){rigid(Math.PI,lTop-.003,.968,.002);paint(meshes.flat,1,0,'paper');rigid(0,lTop-.003,-.968,lTop-.024);edges(2)}
-  scalar('topZ',lerp(.09,-.086,camera));paint(meshes.round,6,3,'paper');
-  const hinge=lerp(.102+n*.008,.018,(1-Math.cos(cover))*.5);
-  scalar('lidAngle',cover);scalar('lidBase',hinge);scalar('limitByLid',mode==='opened'?0:1);
-  rigid(0,0,1,0);
-  for(const name of ['EdgeKeeper','KeeperHead'])paint(meshes[name],14,0,'board');
-  rigid(cover,hinge,1,.0148);paint(meshes.board,12,1,'board','paper');paint(meshes.flat,7,0,'paper','liner');
-  paint(meshes.LeatherMount,13,0,'board');
-  for(const name of ['HingePlate','HingePin','Stud0','Stud1'])paint(meshes[name],14,0,'board');
-  paint(meshes.SwingBail,15,0,'board');
-  if(leftRest<0){rigid(cover,hinge,.95,.016);paint(meshes.rest,10,0,'paper','p0')}
-  function paper(j,shadow){
-   const p=turns[j];scalar('amount',p);scalar('corner',corners[j]);scalar('wilt',bends[j]);scalar('base',lerp(.076+(n-j)*.008,.035+(j+1)*.008,p));scalar('span',.961);
-   scalar('topZ',p<.5?rTop:lTop);scalar('shadowPass',shadow?1:0);
-   const moving=(p>.0001&&p<.9999)||bends[j]>.002;
-   paint(moving?(low?meshes.light:meshes.fine):meshes.rest,0,0,'p'+(2*j+1),'p'+(2*j+2));
-  }
-  if(rightRest===n){rigid(0,.065,.959,.001);paint(meshes.rest,11,0,'p'+(pages.length-1),'paper')}
-  if(leftRest>=0)paper(leftRest,false);
-  if(rightRest<n)paper(rightRest,false);
-  scalar('shadowPass',0);
-  for(let j=0;j<n;j++)if((turns[j]!==0&&turns[j]!==1)||bends[j]>=.002)paper(j,false);
-  engine.finish();
- }
  function frame(t){
   raf=0;if(!ready||sheet||document.hidden)return;
   const dt=lastFrame?Math.min(.10,(t-lastFrame)/1000):.016;lastFrame=t;
@@ -387,7 +325,7 @@ async function installBookScene(){
    }
   }
   zoom=damp(zoom,near?1:0,dt,.19);pan=damp(pan,focusPage,dt,.22);moving||=Math.abs(zoom-(near?1:0))>.001||Math.abs(pan-focusPage)>.001;
-  drawScene(t,true);drawScene(t,false);
+  engine.render({cover,latch,camera,turns,bends,corners,zoom,pan},screenMat);
   const lit=mode==='opened'&&!moving&&!drag&&!landing&&(k===0||k===n)&&!reduced;
   fairyLights.classList.toggle('lit',lit);
   if(lit){
@@ -474,4 +412,5 @@ async function installBookScene(){
  window.bookPreview={get status(){return {mode,k,turns:[...turns],bends:[...bends],cover,camera,low,drag:!!drag,landing:!!landing}},screenPoint,requestDraw};
 }
 installBookScene().catch(e=>{console.warn('Используется резервная анимация книги.',e.message)});
+
 
