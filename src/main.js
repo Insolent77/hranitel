@@ -65,12 +65,23 @@ function alignCover(){
 alignCover();window.addEventListener('resize',alignCover);
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const copy=el('sheetcopy');copy.replaceChildren();
-const pictures=new Map([[0,0],[5,1],[8,2]]);
-for(const [i,text] of story.entries()){
- const paragraph=document.createElement('p');paragraph.textContent=text;
- if(pictures.has(i)){
-  const id=pictures.get(i),img=new Image();img.src=assets.art[id].url;img.alt=assets.art[id].alt;
-  img.className='story-picture '+(id===1?'picture-left':'picture-right');paragraph.prepend(img);
+// Keep the full story selectable. The illustrated initial contains its real letter.
+const paragraphs=[...story.slice(0,3),story[3]+' '+story[4],...story.slice(5)];
+for(const [i,text] of paragraphs.entries()){
+ const paragraph=document.createElement('p');
+ if(i===0){
+   const initial=document.createElement('span');
+   initial.className='detail initial';initial.textContent=text[0];
+   paragraph.append(initial,text.slice(1));
+ }else{
+   if(i===4||i===7){
+     const picture=document.createElement('span');
+     picture.className='detail '+(i===4?'conveyor':'window');
+     picture.setAttribute('role','img');
+     picture.setAttribute('aria-label',assets.art[i===4?1:2].alt);
+     paragraph.append(picture);
+   }
+   paragraph.append(text);
  }
  copy.append(paragraph);
 }
@@ -134,7 +145,7 @@ document.querySelector('video.snow-globe').autoplay=false;
 const voice=el('voice'),listen=el('listen');
 function voiceUI(){
  const label=voice.paused?'Слушать сказку':'Приостановить сказку';
- listen.title=label;listen.setAttribute('aria-label',label);
+ listen.setAttribute('aria-pressed',String(!voice.paused));listen.title=label;listen.setAttribute('aria-label',label);
  listen.querySelector('span').textContent=voice.paused?'▶':'Ⅱ';
 }
 listen.onclick=()=>{if(voice.paused)voice.play().catch(()=>{listen.title='Не удалось загрузить запись. Повторить'});else voice.pause()};
