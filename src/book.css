@@ -284,3 +284,42 @@ body:before{filter:none;transform:none;background:linear-gradient(180deg,#170c09
  .track i{width:42px;border-top:2px dashed #ffcd38;position:relative}
  .track i:after{content:"";position:absolute;top:-4px;width:7px;height:7px;border-radius:50%;background:#fffad0;box-shadow:0 0 8px #ffbf3e;animation:route-light 5s ease-in-out infinite}
 }
+.bound-fallback .board-front{background-image:url('../assets/miracle.webp');overflow:hidden}
+.bound-fallback .board-front:after,.bound-fallback .spread:after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(112deg,transparent 37%,#ffd67766 49%,#fff5b399 51%,transparent 63%) 100% 0 / 300% 100%;
+ mix-blend-mode:color-dodge;animation:golden-light 6s ease-in-out infinite
+}
+@keyframes golden-light{0%,12%{background-position:100% 0}80%,100%{background-position:0 0}}
+.bound-fallback .volume .spread:after{
+ inset:0 0 0 50%;background-image:var(--greeting);background-size:100% 100%;animation:none;
+ mix-blend-mode:normal;backface-visibility:hidden;transform-origin:left center;
+ transform:rotateY(-180deg) scaleX(-1);opacity:0
+}
+.bound-fallback .volume.rear-view .spread:after{
+ transform:translateX(-50%);opacity:1;z-index:6;
+ box-shadow:0 8px 22px #190e0ad9;animation:rear-open 1s ease-in-out
+}
+@keyframes rear-open{from{transform:rotateY(-90deg)}to{transform:translateX(-50%)}}
+.bound-fallback .rear-view .leaf{opacity:0;transition:opacity .55s}
+@media(max-width:620px){
+ .bound-fallback .volume.rear-view .spread:after{transform:none;animation:rear-mobile .9s ease}
+ @keyframes rear-mobile{from{transform:rotateY(-90deg)}to{transform:none}}
+}
+.bar .modes{background:none;border:none;padding:0;gap:8px}
+.bar .sound-toggle,.bar .modes button{
+ border-radius:999px;border:1px solid #efcf8e;color:#fff4d8;background:linear-gradient(115deg,#15493f,#102d29);
+ font:600 14px/1.2 system-ui;padding:10px 17px;box-shadow:inset 0 1px 2px #ffffff38,0 3px 9px #1e0e0880;
+ transition:transform .28s,box-shadow .3s
+}
+.bar .modes button[aria-pressed=true]{background:linear-gradient(135deg,#a43236,#711d29);color:#fff3d4}
+.bar .sound-toggle{margin-left:auto}
+.bar .sound-toggle:before{content:'♪';color:#ffdd97;margin-right:7px}
+.bar .modes button[aria-pressed=true]:before{content:'❄';color:#ffdd97;margin-right:6px}
+.bar button:hover{transform:translateY(-2px);box-shadow:0 2px 14px #ffcd7973}
+.bar button:active{transform:scale(.96)}
+@media(max-width:620px){
+ .bar .sound-toggle,.bar .modes button{font-size:12px;padding:7px 10px}
+ .bar .sound-toggle{grid-area:2/1/3/3}
+ .bar .modes{gap:4px}
+}

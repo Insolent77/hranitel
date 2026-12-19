@@ -1,3 +1,4 @@
+import { festiveBack } from './greeting.js';
 import {paperTexture} from './paper.js?v=panorama';
 import * as T from 'three';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
@@ -19,7 +20,7 @@ export async function makeRenderer(canvas,assets,mobile,pages){
     t.anisotropy=Math.min(mobile?2:8,renderer.capabilities.getMaxAnisotropy());return t;
   }
   const [book,engraving]=await Promise.all([
-    new GLTFLoader().loadAsync(modelUrl.href),texture(assets.cover)
+    new GLTFLoader().loadAsync(modelUrl.href),texture('./assets/miracle.webp')
   ]);
   let invalidate=()=>{},disposed=false;
   const prints=Array(pages.length),materials=new Map();
@@ -33,10 +34,47 @@ export async function makeRenderer(canvas,assets,mobile,pages){
     invalidate();
   }
   loadPrint(0);loadPrint(1);  scene.add(book.scene);
-  const find=name=>book.scene.getObjectByName(name);
+  const find=name=>scene.getObjectByName(name);
   const lid=find('FrontJoint'),lever=find('LeverJoint'),blank=find('BoundLeaf');
-  find('StagMiniature').material=new T.MeshStandardMaterial({map:engraving,roughness:.72});
-  find('GildedInlays').material=find('StagMiniature').material;
+  for(const name of ['StagMiniature','GildedInlays','FrontJoint_Stamping','FrontJoint_Cordovan'])find(name).visible=false;
+  const rear=new T.Group();
+  scene.add(rear);
+  for(const part of [...book.scene.children]){
+    if(part.name.startsWith('Binding_')&&part.name!=='Binding_Cordovan')rear.add(part);
+  }
+  const time={value:0};
+  function cloth(map,parent,back){
+    const material=new T.ShaderMaterial({
+      uniforms:{art:{value:map},time},
+      vertexShader:`
+        varying vec2 coord;
+        void main(){
+          coord=vec2(uv.x,1.-uv.y);
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        }`,
+      fragmentShader:`
+        uniform sampler2D art;
+        uniform float time;
+        varying vec2 coord;
+        void main(){
+          vec3 ink=texture2D(art,coord).rgb;
+          float foil=smoothstep(.03,.34,ink.r-ink.b);
+          float d=coord.x+.52*coord.y-mod(time*.39,2.52)+.45;
+          float shine=exp(-38.*d*d)+.55*exp(-580.*d*d);
+          vec3 color=ink+foil*shine*vec3(.86,.61,.29);
+          gl_FragColor=vec4(color,1.);
+          #include <colorspace_fragment>
+        }`
+    });
+    const panel=new T.Mesh(new T.PlaneGeometry(1.002,1.34),material);
+    panel.position.set(.495,-.67,back?-.0026:.0135);
+    if(back)panel.rotation.y=Math.PI;
+    parent.add(panel);
+  }
+  cloth(engraving,lid,false);
+  const greeting=new T.CanvasTexture(festiveBack(engraving.image));
+  greeting.flipY=false;greeting.colorSpace=T.SRGBColorSpace;
+  cloth(greeting,rear,true);
   const grain=new Uint8Array(256*256*4);
   let seed=217;
   for(let i=0;i<grain.length;i+=4){
@@ -76,7 +114,7 @@ export async function makeRenderer(canvas,assets,mobile,pages){
   const endpaper=template.clone(),ep=endpaper.attributes.position;
   for(let i=0;i<ep.count;i++)ep.setZ(i,.038+.072*(1-Math.exp(-11*ep.getX(i))));
   ep.needsUpdate=true;endpaper.computeVertexNormals();
-  face(endpaper,prints.length-1,false,scene);
+  face(endpaper,prints.length-1,false,rear);
   const spine=find('Binding_Cordovan'),keeper=find('Binding_Burnished');
   const leaves=[];
   for(let i=1;i<prints.length-1;i+=2){
@@ -119,7 +157,10 @@ export async function makeRenderer(canvas,assets,mobile,pages){
   for(const l of leaves){l.x=new Float32Array((cols+1)*(rows+1));l.z=l.x.slice()}
   const target=new T.Vector3(),forward=new T.Vector3(),mirror=new T.Matrix4().makeScale(1,-1,1);
   const vp=new T.Matrix4();
-  function render({cover,latch,camera:travel,turns,bends,corners,zoom,pan},matrix){
+  function render({cover,latch,camera:travel,turns,bends,corners,zoom,pan,back=0},matrix){
+    time.value=performance.now()/1000;
+    rear.rotation.y=-PI*back;
+    rear.position.z=.165*smooth(back);
     const opened=(1-Math.cos(cover))*.5;
     lid.rotation.y=-cover;lid.position.z=mix(.144,.015,opened);
     lever.rotation.y=-1.52*latch*(1-smooth((cover-.62)/1.47));
@@ -132,9 +173,10 @@ export async function makeRenderer(canvas,assets,mobile,pages){
     const closedHeight=Math.max(canvas.clientWidth>620?1.64:1.84,1.59/a),openHeight=Math.max(canvas.clientWidth>620?1.56:1.69,2.15/a);
     const nearHeight=Math.max(1.48,1.04/a);
 
-    const h=mix(closedHeight,mix(openHeight,nearHeight,zoom),travel);
-    target.set(mix(.48,(pan-.5)*.98*zoom,travel),-.67,
-        .052+.16*Math.sin(PI*travel));
+    const framing=smooth(back);
+    const h=mix(closedHeight,mix(mix(openHeight,nearHeight,zoom),closedHeight,framing),travel);
+    target.set(mix(.48,mix((pan-.5)*.98*zoom,-.49,framing),travel),-.67,
+        .052+.16*Math.sin(PI*travel)+.10*framing);
     forward.set(mix(-.29,.012,travel),mix(-.78,-.19,travel),1).normalize();
     camera.position.copy(target).addScaledVector(forward,h/(2*Math.tan(PI/15)));
     camera.aspect=a;camera.up.set(mix(-.22,.012,travel),1,0);camera.lookAt(target);
