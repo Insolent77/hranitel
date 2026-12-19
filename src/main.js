@@ -359,7 +359,7 @@ let resizeTimer,previousStep=step(),portraitPage=null;window.addEventListener('r
 // The scene is expressed in page widths; the spine is x=0 and the table is z=0.
 async function installBookScene(){
  const canvas=document.createElement('canvas');
- const {makeRenderer}=await import('./volume.js?v=paper3');
+ const {makeRenderer}=await import('./volume.js?v=fold4');
  const engine=await makeRenderer(canvas,assets,small.matches,pages);
  if(interacted||canvas.getContext('webgl2')?.isContextLost()){engine.dispose();return}
 

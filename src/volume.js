@@ -155,22 +155,26 @@ export async function makeRenderer(canvas,assets,mobile,pages){
     if(params.every((v,i)=>v===leaf.last[i]))return;
     leaf.last=params;
     const pos=leaf.g.attributes.position,curve=Math.sin(PI*p);
-    const root=mix(.040+(leaves.length-j)*.0019,.034+(j+1)*.0019,p);
-    const fullness=mix(1-share,share,p);
-    const top=.034+.077*fullness+mix(leaves.length-j,j+1,p)*.0034;
-    const ridge=open*(.016+.061*fullness)*(1-.9*curve);
+    const side=smooth(p);
+    const root=mix(.040+(leaves.length-j)*.0019,.034+(j+1)*.0019,side);
+    const fullness=mix(1-share,share,side);
+    const top=.034+.077*fullness+mix(leaves.length-j,j+1,side)*.0034;
+    const ridge=open*(.016+.061*fullness);
     for(let row=0;row<=rows;row++){
       const v=row/rows,skew=(.5-v)*corner;
       profileX[0]=0;profileZ[0]=0;
       for(let col=1;col<=cols;col++){
         const u=(col-.5)/cols;
-        const arc=PI*p+curve*(.97*Math.cos(PI*u)+skew*.65*(.2+u))
+        // Keep the tangent pointing above the stack even at the skewed corner.
+        const arc=PI*p+curve*(.67*Math.cos(PI*u)+skew*.45*(.2+u))
           +(1-2*p)*peek*(.1+.75*Math.max(0,skew+.45))*u*u;
         profileX[col]=profileX[col-1]+Math.cos(arc)*.959/cols;
         profileZ[col]=profileZ[col-1]+Math.sin(arc)*.959/cols;
       }
       for(let c=0;c<=cols;c++){
-        const u=c/cols,s=1-Math.exp(-11*u),idx=row*(cols+1)+c;
+        // The fold belongs to the pile below the moving point, not to the
+        // length along the curled paper. Preserve it until the sheet lands.
+        const u=Math.abs(profileX[c])/.959,s=1-Math.exp(-11*u),idx=row*(cols+1)+c;
         const d=u/.13;
         leaf.x[idx]=profileX[c];leaf.z[idx]=root+(top-root)*s+profileZ[c]+ridge*d*Math.exp(1-d);
       }
