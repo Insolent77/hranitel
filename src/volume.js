@@ -105,17 +105,35 @@ export async function makeRenderer(canvas,assets,mobile,pages){
   const ground=new T.Mesh(new T.PlaneGeometry(10,10),new T.ShadowMaterial({opacity:.32,depthWrite:false}));
   ground.position.z=-.004;ground.receiveShadow=true;scene.add(ground);
   const template=blank.geometry;blank.removeFromParent();
+  // Contact shade in the fold, followed by a narrow reflected highlight.
+  const tones=[];
+  for(let i=0;i<template.attributes.position.count;i++){
+    const u=template.attributes.position.getX(i)/.959;
+    const tone=1-.52*Math.exp(-36*u)-.22*Math.exp(-11*u)+.09*Math.exp(-(((u-.145)/.075)**2));
+    tones.push(tone,tone,tone);
+  }
+  template.setAttribute('color',new T.Float32BufferAttribute(tones,3));
   function face(g,i,back,parent){
-    const mat=new T.MeshStandardMaterial({map:prints[i]||null,roughness:.92,side:back?T.BackSide:T.FrontSide});
+    const mat=new T.MeshStandardMaterial({map:prints[i]||null,vertexColors:true,roughness:.92,side:back?T.BackSide:T.FrontSide});
     materials.set(i,mat);if(back&&prints[i]){prints[i].repeat.x=-1;prints[i].offset.x=1}
     const o=new T.Mesh(g,mat);o.receiveShadow=true;o.castShadow=true;parent.add(o);return o;
   }
   const pasted=face(template,0,true,lid);pasted.position.z=-.0138;
   const endpaper=template.clone(),ep=endpaper.attributes.position;
-  for(let i=0;i<ep.count;i++)ep.setZ(i,.038+.072*(1-Math.exp(-11*ep.getX(i))));
+  for(let i=0;i<ep.count;i++)ep.setZ(i,.032);
   ep.needsUpdate=true;endpaper.computeVertexNormals();
   face(endpaper,prints.length-1,false,rear);
   const spine=find('Binding_Cordovan'),keeper=find('Binding_Burnished');
+  const rightBlock=find('Binding_Vellum'),leftBlock=rightBlock.clone();
+  // Keep the silk bookmark between the rear board and its endpaper.
+  const ribbon=rear.children.find(part=>part.name.startsWith('Binding_Woven'));
+  if(ribbon)ribbon.position.z=-.0105;
+  scene.add(leftBlock);
+  function stack(block,side,amount){
+    block.visible=amount>.001;
+    block.scale.set(side*.994,.998,amount);
+    block.position.set(0,-.00134,.028*(1-amount));
+  }
   const leaves=[];
   for(let i=1;i<prints.length-1;i+=2){
     const g=template.clone();g.attributes.position.setUsage(T.DynamicDrawUsage);
@@ -126,12 +144,15 @@ export async function makeRenderer(canvas,assets,mobile,pages){
   }
   const rest=template.attributes.position,cols=48,rows=16,profileX=new Float32Array(cols+1),profileZ=new Float32Array(cols+1);
   // Integrate unit tangents along each row: the paper keeps its length even in a tight curl.
-  function bend(j,p,corner,peek,open){
-    const leaf=leaves[j],params=[p,corner,peek,open];
+  function bend(j,p,corner,peek,open,share){
+    const leaf=leaves[j],params=[p,corner,peek,open,share];
     if(params.every((v,i)=>v===leaf.last[i]))return;
     leaf.last=params;
     const pos=leaf.g.attributes.position,curve=Math.sin(PI*p);
     const root=mix(.040+(leaves.length-j)*.0019,.034+(j+1)*.0019,p);
+    const fullness=mix(1-share,share,p);
+    const top=.034+.077*fullness+mix(leaves.length-j,j+1,p)*.0034;
+    const ridge=open*(.016+.061*fullness)*(1-.9*curve);
     for(let row=0;row<=rows;row++){
       const v=row/rows,skew=(.5-v)*corner;
       profileX[0]=0;profileZ[0]=0;
@@ -142,10 +163,10 @@ export async function makeRenderer(canvas,assets,mobile,pages){
         profileX[col]=profileX[col-1]+Math.cos(arc)*.959/cols;
         profileZ[col]=profileZ[col-1]+Math.sin(arc)*.959/cols;
       }
-      const top=mix(.111+(leaves.length-j)*.0034,.032+(j+1)*.0034,p);
       for(let c=0;c<=cols;c++){
         const u=c/cols,s=1-Math.exp(-11*u),idx=row*(cols+1)+c;
-        leaf.x[idx]=profileX[c];leaf.z[idx]=root+(top-root)*s+profileZ[c]+.006*open*Math.sin(PI*u);
+        const d=u/.13;
+        leaf.x[idx]=profileX[c];leaf.z[idx]=root+(top-root)*s+profileZ[c]+ridge*d*Math.exp(1-d);
       }
     }
     for(let i=0;i<rest.count;i++){
@@ -167,7 +188,10 @@ export async function makeRenderer(canvas,assets,mobile,pages){
     seam.intensity=.22*latch*(1-smooth((cover-.19)/.68));
     spine.scale.z=mix(1,.21,opened);
     keeper.scale.z=mix(1,.72,opened);
-    for(let j=0;j<leaves.length;j++)bend(j,turns[j],corners[j],bends[j],opened);
+    const share=opened*turns.reduce((sum,t)=>sum+smooth(t),0)/leaves.length;
+    stack(leftBlock,-1,share);
+    stack(rightBlock,1,1-share);
+    for(let j=0;j<leaves.length;j++)bend(j,turns[j],corners[j],bends[j],opened*(1-smooth(back)),share);
     // Keep an upright leaf in frame while travelling to an almost overhead reading position.
     const a=canvas.width/canvas.height;
     const closedHeight=Math.max(canvas.clientWidth>620?1.64:1.84,1.59/a),openHeight=Math.max(canvas.clientWidth>620?1.56:1.69,2.15/a);

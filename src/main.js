@@ -94,7 +94,12 @@ function place(node,i){
  img.alt=page.text?page.text.join(' '):page.alt;
  img.src=printed.get(i);node.replaceChildren(img);
 }
-function draw(){const single=step()===1;el('left').setAttribute('aria-hidden',String(single));if(single){el('left').replaceChildren();place(el('right'),index)}else{place(el('left'),index);place(el('right'),index+1)}const end=Math.min(index+step(),pages.length);el('count').textContent=(!single&&end>index+1?(index+1)+'–'+end:String(index+1))+' / '+pages.length;el('prev').disabled=index===0;el('next').disabled=printedBack;if(printedBack)el('count').textContent='Конец'}
+function shadeFold(page){
+ const share=Math.floor(page/2)/(pages.length/2-1);
+ el('left').style.setProperty('--fold',.52+.48*share);
+ el('right').style.setProperty('--fold',1-.48*share);
+}
+function draw(){shadeFold(index);const single=step()===1;el('left').setAttribute('aria-hidden',String(single));if(single){el('left').replaceChildren();place(el('right'),index)}else{place(el('left'),index);place(el('right'),index+1)}const end=Math.min(index+step(),pages.length);el('count').textContent=(!single&&end>index+1?(index+1)+'–'+end:String(index+1))+' / '+pages.length;el('prev').disabled=index===0;el('next').disabled=printedBack;if(printedBack)el('count').textContent='Конец'}
 function sparks(n,soft=false){const rect=volume.getBoundingClientRect();for(let i=0;i<n;i++){const e=document.createElement('span');e.className='spark';e.setAttribute('aria-hidden','true');e.textContent=i%4?'✦':'❄';const x=rect.left+rect.width*(.27+Math.random()*.46),y=rect.top+rect.height*(.4+Math.random()*.38),dx=(Math.random()-.5)*(soft?150:420),dy=-(55+Math.random()*(soft?90:245));Object.assign(e.style,{left:x+'px',top:y+'px',fontSize:(7+Math.random()*12)+'px'});document.body.append(e);const a=e.animate([{opacity:0,transform:'scale(.3)'},{opacity:.95,offset:.22},{opacity:0,transform:'translate('+dx+'px,'+dy+'px) rotate(75deg) scale(.5)'}],{duration:900+Math.random()*700,delay:Math.random()*170,easing:'ease-out'});a.onfinish=()=>e.remove()}}
  const sound=document.createElement('button');sound.className='ghost sound-toggle';sound.setAttribute('aria-pressed','true');sound.textContent='Звук включён';
  const ambience=createAmbience();
@@ -252,7 +257,7 @@ function beginTurn(dir){
  const mobile=step()===1;
  const front=dir>0?(mobile?index:index+1):(mobile?target:index);
  const back=dir>0?target:(mobile?target:target+1);
- prepareAudio();rustle();activeLeaf=makeSheet(dir,front,back);physical.classList.add('in-motion');
+ shadeFold(target);prepareAudio();rustle();activeLeaf=makeSheet(dir,front,back);physical.classList.add('in-motion');
  if(dir>0)place(el('right'),mobile?target:target+1);
  else if(!mobile)place(el('left'),target);
  return {leaf:activeLeaf,target,dir};
@@ -306,7 +311,7 @@ let resizeTimer,previousStep=step(),portraitPage=null;window.addEventListener('r
 // The scene is expressed in page widths; the spine is x=0 and the table is z=0.
 async function installBookScene(){
  const canvas=document.createElement('canvas');
- const {makeRenderer}=await import('./volume.js?v=gilded');
+ const {makeRenderer}=await import('./volume.js?v=fold');
  const engine=await makeRenderer(canvas,assets,small.matches,pages);
  if(interacted||canvas.getContext('webgl2')?.isContextLost()){engine.dispose();return}
 
