@@ -1,5 +1,6 @@
+import {sky,cabin,boy} from './cuts.js';
 import { festiveBack } from './greeting.js';
-import { paintPage } from './edition.js?v=panorama';
+import { paintPage } from './edition.js?v=paper3';
 import { createAmbience } from './ambience.js';
 'use strict';
 const assets={"desk": "./assets/desk.webp", "art": [{"url": "./assets/illustration-1.webp", "name": "Тимофей за монитором", "alt": "Тимофей видит светящееся обращение на экране в заснеженной дежурке."}, {"url": "./assets/illustration-2.webp", "name": "Путь через Тарный лабиринт", "alt": "Посылка едет по извилистой ленте между заснеженными коробами."}, {"url": "./assets/illustration-3.webp", "name": "Морозное окно", "alt": "Свет новогоднего праздника за морозным окном."}], "scene": "./assets/scene.webp", "cover": "./assets/cover.webp", "binding": "./assets/binding.webp", "paper": "./assets/paper.webp", "prints": ["./assets/folio-1.webp", "./assets/folio-2.webp", "./assets/folio-3.webp", "./assets/folio-4.webp", "./assets/folio-5.webp", "./assets/folio-6.webp", "./assets/folio-7.webp", "./assets/folio-8.webp", "./assets/folio-9.webp", "./assets/folio-10.webp"], "hardware": "./assets/hardware.webp", "board": "./assets/board.webp", "edge": "./assets/edge.webp", "liner": "./assets/liner.webp"}, story=[
@@ -99,7 +100,7 @@ function shadeFold(page){
  el('left').style.setProperty('--fold',.52+.48*share);
  el('right').style.setProperty('--fold',1-.48*share);
 }
-function draw(){shadeFold(index);const single=step()===1;el('left').setAttribute('aria-hidden',String(single));if(single){el('left').replaceChildren();place(el('right'),index)}else{place(el('left'),index);place(el('right'),index+1)}const end=Math.min(index+step(),pages.length);el('count').textContent=(!single&&end>index+1?(index+1)+'–'+end:String(index+1))+' / '+pages.length;el('prev').disabled=index===0;el('next').disabled=printedBack;if(printedBack)el('count').textContent='Конец'}
+function draw(){shadeFold(index);const single=step()===1;el('left').setAttribute('aria-hidden',String(single));if(single){el('left').replaceChildren();place(el('right'),index)}else{place(el('left'),index);place(el('right'),index+1)}const end=Math.min(index+step(),pages.length);el('count').textContent=(!single&&end>index+1?(index+1)+'–'+end:String(index+1))+' / '+pages.length;el('prev').disabled=false;if(prologue)el('count').textContent='Пролог';el('next').disabled=printedBack;if(printedBack)el('count').textContent='Конец'}
 function sparks(n,soft=false){const rect=volume.getBoundingClientRect();for(let i=0;i<n;i++){const e=document.createElement('span');e.className='spark';e.setAttribute('aria-hidden','true');e.textContent=i%4?'✦':'❄';const x=rect.left+rect.width*(.27+Math.random()*.46),y=rect.top+rect.height*(.4+Math.random()*.38),dx=(Math.random()-.5)*(soft?150:420),dy=-(55+Math.random()*(soft?90:245));Object.assign(e.style,{left:x+'px',top:y+'px',fontSize:(7+Math.random()*12)+'px'});document.body.append(e);const a=e.animate([{opacity:0,transform:'scale(.3)'},{opacity:.95,offset:.22},{opacity:0,transform:'translate('+dx+'px,'+dy+'px) rotate(75deg) scale(.5)'}],{duration:900+Math.random()*700,delay:Math.random()*170,easing:'ease-out'});a.onfinish=()=>e.remove()}}
  const sound=document.createElement('button');sound.className='ghost sound-toggle';sound.setAttribute('aria-pressed','true');sound.textContent='Звук включён';
  const ambience=createAmbience();
@@ -108,6 +109,21 @@ function sparks(n,soft=false){const rect=volume.getBoundingClientRect();for(let 
  let audible=true,audioCtx=null,noise=null;
  function prepareAudio(){if(!audible)return;try{if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();noise=audioCtx.createBuffer(1,audioCtx.sampleRate,audioCtx.sampleRate);const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1}if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{})}catch{}}
  function rustle(binding=false){if(!audible||!audioCtx||audioCtx.state!=='running')return;
+  if(!binding){
+   const ctx=audioCtx,now=ctx.currentTime,rate=.93+Math.random()*.14;
+   // Fingertip friction, flexing paper, then the soft impact on the stack.
+   function grain(offset,duration,hz,level,q){
+    const src=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),amp=ctx.createGain(),t=now+offset*rate;
+    src.buffer=noise;src.loop=true;bp.type='bandpass';bp.Q.value=q;
+    bp.frequency.setValueAtTime(hz/rate,t);bp.frequency.exponentialRampToValueAtTime(hz*.63,t+duration);
+    amp.gain.setValueAtTime(.00001,t);amp.gain.linearRampToValueAtTime(level,t+duration*.13);
+    amp.gain.exponentialRampToValueAtTime(.00001,t+duration);
+    src.connect(bp).connect(amp).connect(ctx.destination);src.start(t,Math.random());src.stop(t+duration);
+   }
+   grain(0,.15,4700,.032,.8);grain(.09,.47,1150,.072,.75);
+   for(let i=0;i<14;i++)grain(.13+i*.027,.06+Math.random()*.09,2100+Math.random()*3500,.012+Math.random()*.023,1);
+   grain(.45,.24,690,.085,1.3);grain(.57,.18,330,.13,.8);grain(.59,.19,2200,.035,.7);return;
+  }
   const t=audioCtx.currentTime,d=binding?.86:.49,s=audioCtx.createBufferSource(),f=audioCtx.createBiquadFilter(),g=audioCtx.createGain();
   s.buffer=noise;s.loop=true;f.type='bandpass';f.Q.value=binding?.85:1.2;f.frequency.setValueAtTime(binding?320:1700,t);f.frequency.exponentialRampToValueAtTime(binding?650:3400,t+d*.44);f.frequency.exponentialRampToValueAtTime(binding?250:1250,t+d);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(binding?.072:.042,t+d*.37);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(audioCtx.destination);s.start(t);s.stop(t+d);s.onended=()=>{s.disconnect();f.disconnect();g.disconnect()}
@@ -115,13 +131,32 @@ function sparks(n,soft=false){const rect=volume.getBoundingClientRect();for(let 
  sound.onclick=()=>{audible=!audible;sound.textContent=audible?'Звук включён':'Звук выключен';sound.setAttribute('aria-pressed',String(audible));if(audible)prepareAudio();syncSound()};
 document.querySelector('.bar').insertBefore(sound,document.querySelector('.modes'));
 document.querySelector('video.snow-globe').autoplay=false;
+const voice=el('voice'),listen=el('listen');
+function voiceUI(){
+ const label=voice.paused?'Слушать сказку':'Приостановить сказку';
+ listen.title=label;listen.setAttribute('aria-label',label);
+ listen.querySelector('span').textContent=voice.paused?'▶':'Ⅱ';
+}
+listen.onclick=()=>{if(voice.paused)voice.play().catch(()=>{listen.title='Не удалось загрузить запись. Повторить'});else voice.pause()};
+voice.onplay=voice.onpause=voice.onended=voiceUI;
 const clothImage=new Image();
 clothImage.onload=()=>{
  const back=festiveBack(clothImage);
  root.style.setProperty('--greeting','url('+back.toDataURL('image/webp',.94)+')');
 };
 clothImage.src='./assets/miracle.webp';
-let printedBack=false;
+let printedBack=false,prologue=false;
+const stageCard=document.createElement('div');stageCard.className='stage-card';stageCard.alt='Тимофей, Мудрое древо и новогодняя посылка';stageCard.setAttribute('role','img');stageCard.setAttribute('aria-label',stageCard.alt);
+for(const [i,points] of [sky,cabin,boy].entries()){
+ const piece=new Image();piece.src='./assets/pop-up.png';piece.alt='';
+ piece.style.clipPath='polygon('+points.map(([x,y])=>x/15.36+'% '+y/10.24+'%').join(',')+')';
+ piece.style.setProperty('--level',i);stageCard.append(piece);
+}
+volume.append(stageCard);
+function showStage(value){
+ prologue=value;volume.dataset.prologue=String(value);
+ if(value)el('count').textContent='Пролог';
+}
 function setPrintedBack(value){
  printedBack=value;
  volume.classList.toggle('rear-view',value);
@@ -226,7 +261,7 @@ coverButton.addEventListener('focus',()=>peek(coverButton.matches(':focus-visibl
 coverButton.addEventListener('blur',()=>peek(false));
 function later(stamp,ms,fn){setTimeout(()=>{if(revision===stamp)fn()},ms)}
 function finishCover(open){
- stopTurn();index=0;setState(open?'opened':'closed');draw();
+ stopTurn();index=0;showStage(open);setState(open?'opened':'closed');draw();
  (open?el('next'):el('start')).focus({preventScroll:true});
 }
 function travelCover(open){
@@ -235,7 +270,7 @@ function travelCover(open){
  const stamp=revision,from=getComputedStyle(physical).transform;
  const rotation=getComputedStyle(board).transform;const angle=open&&rotation!=='none'?Math.atan2(new DOMMatrix(rotation).m31,new DOMMatrix(rotation).m11)*180/Math.PI:open?0:-179.9;
  const begin=()=>{if(revision!==stamp)return;
-  index=0;draw();
+  index=0;showStage(open);draw();
   const duration=open?introEnd:1450;
   const opts={duration,fill:'both',easing:'cubic-bezier(.42,0,.24,1)'};
   const destination=open?getComputedStyle(physical).getPropertyValue('--reading-view').trim():getComputedStyle(physical).getPropertyValue('--rest').trim();
@@ -250,9 +285,9 @@ function travelCover(open){
  else begin();
 }
 function openBook(){if(state==='closed')travelCover(true)}
-function shut(){if(printedBack)setPrintedBack(false);if(state==='opened')travelCover(false)}
+function shut(){showStage(false);if(printedBack)setPrintedBack(false);if(state==='opened')travelCover(false)}
 function beginTurn(dir){
- const target=index+dir*step();if(printedBack||sheet||state!=='opened'||activeLeaf||target<0||target>=pages.length)return null;
+ const target=index+dir*step();if(prologue||printedBack||sheet||state!=='opened'||activeLeaf||target<0||target>=pages.length)return null;
 
  const mobile=step()===1;
  const front=dir>0?(mobile?index:index+1):(mobile?target:index);
@@ -272,6 +307,8 @@ function finishTurn(action,complete){
 }
 function turn(dir){
  if(state!=='opened'||activeLeaf||sheet)return;
+ if(dir<0&&index===0){shut();return}
+ if(prologue){showStage(false);rustle();draw();return}
  if(printedBack||dir>0&&index+step()>=pages.length){
   rustle(true);setPrintedBack(dir>0);return;
  }
@@ -301,8 +338,8 @@ function release(e,cancel){
 spread.addEventListener('lostpointercapture',e=>release(e,true));spread.addEventListener('pointerup',e=>release(e,false));spread.addEventListener('pointercancel',e=>release(e,true));
 
 
-function switchMode(useSheet){if(sheet===useSheet)return;stopTurn();if(state==='opening')setState('opened');if(state==='closing'){index=0;setState('closed')}sheet=useSheet;syncSound();const globe=document.querySelector('video.snow-globe');if(sheet)globe.play().catch(()=>{});else globe.pause();el('bookmode').hidden=sheet;el('sheetmode').hidden=!sheet;el('modeBook').setAttribute('aria-pressed',String(!sheet));el('modeSheet').setAttribute('aria-pressed',String(sheet));if(!sheet){alignCover();if(state==='opened')draw()}window.scrollTo(0,0)}
-el('coverButton').onclick=el('start').onclick=openBook;el('close').onclick=shut;el('prev').onclick=()=>turn(-1);el('next').onclick=()=>turn(1);el('modeBook').onclick=()=>switchMode(false);el('modeSheet').onclick=()=>switchMode(true);el('showArt').onchange=e=>el('sheetmode').classList.toggle('no-art',!e.target.checked);el('print').onclick=()=>window.print();
+function switchMode(useSheet){if(sheet===useSheet)return;stopTurn();if(state==='opening')setState('opened');if(state==='closing'){index=0;setState('closed')}sheet=useSheet;sound.hidden=sheet;if(!sheet)voice.pause();syncSound();const globe=document.querySelector('video.snow-globe');if(sheet)globe.play().catch(()=>{});else globe.pause();el('bookmode').hidden=sheet;el('sheetmode').hidden=!sheet;el('modeBook').setAttribute('aria-pressed',String(!sheet));el('modeSheet').setAttribute('aria-pressed',String(sheet));if(!sheet){alignCover();if(state==='opened')draw()}window.scrollTo(0,0)}
+el('coverButton').onclick=el('start').onclick=openBook;el('close').onclick=shut;el('prev').onclick=()=>turn(-1);el('next').onclick=()=>turn(1);el('modeBook').onclick=()=>switchMode(false);el('modeSheet').onclick=()=>switchMode(true);
 document.addEventListener('keydown',e=>{if(sheet||state!=='opened')return;if(['ArrowLeft','ArrowRight','Escape'].includes(e.key)){e.preventDefault();if(e.key==='Escape')shut();else turn(e.key==='ArrowRight'?1:-1)}});
 let resizeTimer,previousStep=step(),portraitPage=null;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(volume.dataset.engine==='webgl'||sheet||state==='closed')return;if(activeLeaf)stopTurn();const stride=step();if(stride!==previousStep){if(stride===2){portraitPage=index;index-=index%2}else if(portraitPage!==null&&Math.floor(portraitPage/2)===Math.floor(index/2)){index=portraitPage}previousStep=stride}draw()},100)});
 
@@ -311,12 +348,13 @@ let resizeTimer,previousStep=step(),portraitPage=null;window.addEventListener('r
 // The scene is expressed in page widths; the spine is x=0 and the table is z=0.
 async function installBookScene(){
  const canvas=document.createElement('canvas');
- const {makeRenderer}=await import('./volume.js?v=fold');
+ const {makeRenderer}=await import('./volume.js?v=paper3');
  const engine=await makeRenderer(canvas,assets,small.matches,pages);
  if(interacted||canvas.getContext('webgl2')?.isContextLost()){engine.dispose();return}
 
  const n=Math.floor((pages.length-1)/2),H=1.34;
  const turns=new Float32Array(n),bends=new Float32Array(n),corners=new Float32Array(n);
+ let pop=0,popStart=null;
  let k=0,mode='closed',elapsedStart=0,cover=0,camera=0,hover=0,latch=0,aim=0,hoverSheet=-1;
  let drag=null,landing=null,lastFrame=0,raf=0,near=small.matches,ready=false,low=small.matches;
  let zoom=Number(near),pan=0,dragAim=0,dragSpeed=0,dragTime=0,focusPage=0,focusFrom=null,sceneFrames=[];
@@ -342,11 +380,12 @@ async function installBookScene(){
  }
  function updateUI(){
   index=k*2;engine.prepare(index);engine.prepare(index+1);setState(mode);volume.dataset.scene=mode;
-  el('prev').disabled=k===0&&(!near||focusPage===0);
+  el('prev').disabled=false;
   el('next').disabled=rearTarget;
   const end=Math.min(index+2,pages.length);el('count').textContent=(near?String(index+(focusFrom??focusPage)+1):(index+1)+'–'+end)+' / '+pages.length;
   narr.textContent=mode==='opened'?pages.slice(index,end).map(p=>p.text?p.text.join(' '):p.alt).join(' '):'';
   zoomButton.hidden=!(small.matches||matchMedia('(pointer:coarse)').matches||near);zoomButton.textContent=near?'Весь разворот':'Крупнее';
+  if(prologue){zoomButton.hidden=true;el('count').textContent='Пролог';narr.textContent=stageCard.alt}
   if(rearTarget){
    zoomButton.hidden=true;
    el('count').textContent='Конец';
@@ -360,10 +399,10 @@ async function installBookScene(){
    const opening=mode==='opening',p=clamp((t-elapsedStart)/(opening?2100:1800));
    if(opening){
     const shot=engine.sampleOpening(p);
-    camera=shot.camera;cover=shot.angle+initialLift*(1-shot.angle/Math.PI);latch=Math.max(initialLatch,shot.latch);
+    pop=ease(clamp((p-.56)/.44));camera=shot.camera;cover=shot.angle+initialLift*(1-shot.angle/Math.PI);latch=Math.max(initialLatch,shot.latch);
     for(let i=0;i<n;i++){turns[i]=0;corners[i]=-.3+i*.19;bends[i]=0}
    }else{
-    camera=1-ease(p);cover=Math.PI*(1-ease(clamp((p-(closingK?.29:.04))/(closingK?.68:.92))));latch=1-ease(clamp((p-.54)/.45));
+    pop=Math.min(pop,1-ease(clamp(p/.35)));camera=1-ease(p);cover=Math.PI*(1-ease(clamp((p-(closingK?.29:.04))/(closingK?.68:.92))));latch=1-ease(clamp((p-.54)/.45));
     for(let i=0;i<n;i++)turns[i]=i<closingK?1-ease(clamp((p-(closingK-1-i)*.016)/.24)):0;
    }
    if(p>=1){mode=opening?'opened':'closed';k=0;turns.fill(0);hover=0;aim=0;camera=opening?1:0;cover=opening?Math.PI:0;updateUI();if(opening)el('next').focus({preventScroll:true});else canvas.focus({preventScroll:true})}
@@ -376,13 +415,14 @@ async function installBookScene(){
    rustle(true);updateUI();requestDraw();
  }
  let initialLift=0,initialLatch=0,closingK=0;
- function openScene(){if(mode!=='closed')return;near=small.matches;focusFrom=null;focusPage=0;pan=0;zoom=Number(near);prepareAudio();initialLift=cover;initialLatch=latch;elapsedStart=performance.now();mode='opening';updateUI();if(audioCtx?.state==='suspended'&&audible)audioCtx.resume().then(()=>rustle(true)).catch(()=>{});else rustle(true);requestDraw()}
+ function openScene(){if(mode!=='closed')return;showStage(true);popStart=null;near=false;focusFrom=null;focusPage=0;pan=0;zoom=Number(near);prepareAudio();initialLift=cover;initialLatch=latch;elapsedStart=performance.now();mode='opening';updateUI();if(audioCtx?.state==='suspended'&&audible)audioCtx.resume().then(()=>rustle(true)).catch(()=>{});else rustle(true);requestDraw()}
  function closeScene(){
   if(mode!=='opened'||landing||drag)return;
   if(rearTarget){closeAfterBack=true;if(rearProgress===1)flipBack(false);return}
   if(rearProgress>0)return;
-  prepareAudio();closingK=k;mode='closing';elapsedStart=performance.now();near=false;focusFrom=null;hoverSheet=-1;updateUI();rustle(true);requestDraw()}
+  popStart=null;showStage(false);prepareAudio();closingK=k;mode='closing';elapsedStart=performance.now();near=false;focusFrom=null;hoverSheet=-1;updateUI();rustle(true);requestDraw()}
  function startLanding(j,end,v=0){
+  hoverSheet=-1;
   const from=turns[j],distance=end-from;
   const duration=Math.max(160,860*Math.pow(Math.abs(distance),.70));
   // Monotone cubic Hermite release retains velocity towards the resting side.
@@ -391,6 +431,9 @@ async function installBookScene(){
  }
  function turnScene(dir){if(mode!=='opened'||landing||drag||focusFrom!==null)return;
   if(rearProgress!==Number(rearTarget))return;
+  if(popStart!==null)return;
+  if(dir<0&&k===0&&(!near||focusPage===0)){closeScene();return}
+  if(prologue){hoverSheet=-1;popStart=performance.now();rustle();requestDraw();return}
   if(rearTarget){if(dir<0)flipBack(false);return}
   if(dir>0&&k===n&&(!near||focusPage===1)){flipBack(true);return}
   if(near&&((dir>0&&focusPage===0)||(dir<0&&focusPage===1))){focusFrom=focusPage;focusPage=1-focusPage;updateUI();sizeCanvas();requestDraw();return}
@@ -412,6 +455,10 @@ async function installBookScene(){
     if(x===1){if(k!==a.j+a.end)focusPage=a.end?0:1;k=a.j+a.end;turns[a.j]=a.end;landing=null;updateUI();if(near)sizeCanvas()}
    }
   }
+  if(popStart!==null){
+   pop=1-ease(clamp((t-popStart)/850));moving=true;
+   if(!pop){popStart=null;showStage(false);near=small.matches;updateUI()}
+  }
   zoom=damp(zoom,near?1:0,dt,.16);pan=damp(pan,focusPage,dt,.15);moving||=Math.abs(zoom-(near?1:0))>.001||Math.abs(pan-focusPage)>.001;
   if(focusFrom!==null&&Math.abs(pan-focusPage)<.015){focusFrom=null;updateUI()}
   if(rearProgress!==Number(rearTarget)){
@@ -420,9 +467,9 @@ async function installBookScene(){
     moving=true;
     if(rearProgress===1&&rearTarget&&closeAfterBack)flipBack(false);else if(!rearProgress&&!rearTarget&&closeAfterBack){closeAfterBack=false;closeScene()}
   }
-  engine.render({cover,latch,camera,turns,bends,corners,zoom,pan,back:rearProgress},screenMat);
+  engine.render({cover,latch,camera,turns,bends,corners,zoom,pan,pop,back:rearProgress},screenMat);
   if(!moving&&(mode==='closed'||rearTarget))requestDraw();
-  const lit=!rearTarget&&mode==='opened'&&!moving&&!drag&&!landing&&(k===0||k===n);
+  const lit=!prologue&&!rearTarget&&mode==='opened'&&!moving&&!drag&&!landing&&(k===0||k===n);
   fairyLights.classList.toggle('lit',lit);
   if(lit){
    const box=volume.getBoundingClientRect(),spots=k===0?[[.22,.13],[.13,.13],[.08,.16],[.04,.18]]:[[.64,.11],[.53,.09],[.35,.10],[.2,.09]];
@@ -442,7 +489,7 @@ async function installBookScene(){
  function pointHover(e){
   const pt=hitPoint(e.clientX,e.clientY);
   if(mode==='closed'){aim=pt.x>=-.02&&pt.x<=1.05&&pt.y>=-.02&&pt.y<=1.05&&e.pointerType!=='touch'?1:0;volume.classList.toggle('peek',!!aim);canvas.style.cursor=aim?'pointer':'default';requestDraw();return}
-  if(mode!=='opened'||landing||drag)return;
+  if(mode!=='opened'||landing||drag||prologue||rearTarget||rearProgress>0)return;
   const j=pt.x>0?k:k-1,abs=Math.abs(pt.x);
   const valid=j>=0&&j<n&&abs<1.04&&pt.y>-.025&&pt.y<1.025;
   hoverSheet=valid&&abs>.66&&(pt.y<.29||pt.y>.71)&&e.pointerType!=='touch'?j:-1;
@@ -452,12 +499,12 @@ async function installBookScene(){
  canvas.addEventListener('pointerdown',e=>{
   if(e.button!==0||!e.isPrimary||drag||landing||focusFrom!==null||rearProgress!==Number(rearTarget))return;
   const pt=hitPoint(e.clientX,e.clientY);
-  if(pt.y<-.02||pt.y>1.02||Math.abs(pt.x)>1.04)return;
+  if(!prologue&&(pt.y<-.02||pt.y>1.02||Math.abs(pt.x)>1.04))return;
   if(mode==='closed'){if(pt.x>=0)coverPress={id:e.pointerId,x:e.clientX,y:e.clientY};return}
   if(mode!=='opened')return;
   const edge=screenPoint(.96,.65,.075),spine=screenPoint(0,.65,.075);
   const u=near?(focusPage?pt.x:pt.x+1):(pt.x+1)/2;
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,j:null,started:false,tap:rearTarget?-1:u<.13?-1:u>.87?1:0,
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,j:null,started:false,tap:prologue?(u<.13?-1:1):rearTarget?-1:u<.13?-1:u>.87?1:0,
    width:Math.max(100,Math.abs(edge.x-spine.x)*1.25)};
   canvas.setPointerCapture(e.pointerId);
  });
@@ -469,7 +516,7 @@ async function installBookScene(){
    if(Math.abs(dy)>9&&Math.abs(dy)>=Math.abs(dx)){drag=null;return}
    if(Math.abs(dx)<12||Math.abs(dx)<1.5*Math.abs(dy))return;
    const dir=dx<0?1:-1;drag.dir=dir;drag.started=true;drag.distance=0;
-   if(rearTarget||dir===1&&k===n)return;
+   if(prologue||rearTarget||dir===1&&k===n||dir===-1&&k===0){drag.distance=-dir*dx;return}
    if(near&&((dir===1&&focusPage===0)||(dir===-1&&focusPage===1)))return;
    const j=dir>0?k:k-1;if(j<0||j>=n){drag=null;return}
    drag.j=j;drag.source=turns[j];dragAim=drag.source;dragTime=performance.now();dragSpeed=0;
@@ -512,7 +559,7 @@ async function installBookScene(){
  stopTurn();
  const oldSwitch=switchMode;switchMode=function(v){
   if(v===sheet)return;
-  if(mode==='opening'||mode==='closing'){const opened=mode==='opening';mode=opened?'opened':'closed';cover=opened?Math.PI:0;camera=opened?1:0;k=0;turns.fill(0)}
+  if(mode==='opening'||mode==='closing'){const opened=mode==='opening';mode=opened?'opened':'closed';cover=opened?Math.PI:0;camera=opened?1:0;pop=opened?1:0;showStage(opened);k=0;turns.fill(0)}
   if(focusFrom!==null){focusPage=pan=focusFrom;focusFrom=null}
   if(landing){turns[landing.j]=landing.j<k?1:0;landing=null}
   if(drag){if(drag.j!=null)turns[drag.j]=drag.source;drag=null}

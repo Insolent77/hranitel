@@ -20,8 +20,8 @@ function source(number){
 
 function arrange(ctx,paragraphs,number){
   const field=fields[number],initial=number===0;
-  for(let size=36;size>=12;size-=.5){
-    const leading=size*1.22;
+  for(let size=32;size>=12;size-=.5){
+    const leading=size*1.31;
     const rows=[];
     let y=field.top+size;
     const capFont='bold '+size*3.85+'px Georgia, serif';
@@ -35,7 +35,7 @@ function arrange(ctx,paragraphs,number){
       let i=0;
       while(i<words.length){
         const [left,right]=field.edges(y-size);
-        const x=initial&&rows.length<3?field.edges(field.top)[0]+capWidth:left;
+        const x=initial&&rows.length<3?field.edges(field.top)[0]+capWidth:left+(!initial&&i===0?size*1.35:0);
         let line=words[i++];
         while(i<words.length&&ctx.measureText(line+' '+words[i]).width<=right-x){
           line+=' '+words[i++];
@@ -43,14 +43,14 @@ function arrange(ctx,paragraphs,number){
         rows.push({line,x,y});
         y+=leading;
       }
-      y+=size*.34;
+      y+=size*.82;
     }
     if(rows.at(-1).y+size*.26<=field.bottom)return {rows,font,capFont};
   }
 }
 
 function typeset(ctx,page,number){
-  const {rows,font,capFont}=arrange(ctx,page.text,number);
+  const {rows,font,capFont}=arrange(ctx,page.text.flatMap(p=>p.split(/ (?=На третью ночь|Ну конечно|Оказалось, новогоднее)/)),number);
   if(number===0){
     ctx.font=capFont;ctx.fillStyle='#a51e23';
     ctx.fillText('В',fields[0].edges(fields[0].top)[0],rows[2].y);

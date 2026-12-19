@@ -1,5 +1,6 @@
+import {theatre} from './theatre.js';
 import { festiveBack } from './greeting.js';
-import {paperTexture} from './paper.js?v=panorama';
+import {paperTexture} from './paper.js?v=paper3';
 import * as T from 'three';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 
@@ -104,6 +105,7 @@ export async function makeRenderer(canvas,assets,mobile,pages){
   seam.position.set(.84,-.64,.18);scene.add(seam);
   const ground=new T.Mesh(new T.PlaneGeometry(10,10),new T.ShadowMaterial({opacity:.32,depthWrite:false}));
   ground.position.z=-.004;ground.receiveShadow=true;scene.add(ground);
+  const raise=theatre(scene,()=>invalidate()), blankPaper={value:0};
   const template=blank.geometry;blank.removeFromParent();
   // Contact shade in the fold, followed by a narrow reflected highlight.
   const tones=[];
@@ -115,6 +117,10 @@ export async function makeRenderer(canvas,assets,mobile,pages){
   template.setAttribute('color',new T.Float32BufferAttribute(tones,3));
   function face(g,i,back,parent){
     const mat=new T.MeshStandardMaterial({map:prints[i]||null,vertexColors:true,roughness:.92,side:back?T.BackSide:T.FrontSide});
+    mat.onBeforeCompile=shader=>{
+      shader.uniforms.blankPaper=blankPaper;
+      shader.fragmentShader='uniform float blankPaper;\n'+shader.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(.94,.84,.67),blankPaper);');
+    };
     materials.set(i,mat);if(back&&prints[i]){prints[i].repeat.x=-1;prints[i].offset.x=1}
     const o=new T.Mesh(g,mat);o.receiveShadow=true;o.castShadow=true;parent.add(o);return o;
   }
@@ -122,7 +128,7 @@ export async function makeRenderer(canvas,assets,mobile,pages){
   const endpaper=template.clone(),ep=endpaper.attributes.position;
   for(let i=0;i<ep.count;i++)ep.setZ(i,.032);
   ep.needsUpdate=true;endpaper.computeVertexNormals();
-  face(endpaper,prints.length-1,false,rear);
+  const lastPaper=face(endpaper,prints.length-1,false,rear);
   const spine=find('Binding_Cordovan'),keeper=find('Binding_Burnished');
   const rightBlock=find('Binding_Vellum'),leftBlock=rightBlock.clone();
   // Keep the silk bookmark between the rear board and its endpaper.
@@ -140,7 +146,7 @@ export async function makeRenderer(canvas,assets,mobile,pages){
     const front=face(g,i,false,scene),reverse=face(g,i+1,true,scene);
     front.frustumCulled=reverse.frustumCulled=false;
     reverse.castShadow=false;front.material.shadowSide=T.DoubleSide;
-    leaves.push({g,last:[]});
+    leaves.push({g,front,reverse,last:[]});
   }
   const rest=template.attributes.position,cols=48,rows=16,profileX=new Float32Array(cols+1),profileZ=new Float32Array(cols+1);
   // Integrate unit tangents along each row: the paper keeps its length even in a tight curl.
@@ -178,10 +184,13 @@ export async function makeRenderer(canvas,assets,mobile,pages){
   for(const l of leaves){l.x=new Float32Array((cols+1)*(rows+1));l.z=l.x.slice()}
   const target=new T.Vector3(),forward=new T.Vector3(),mirror=new T.Matrix4().makeScale(1,-1,1);
   const vp=new T.Matrix4();
-  function render({cover,latch,camera:travel,turns,bends,corners,zoom,pan,back=0},matrix){
+  function render({cover,latch,camera:travel,turns,bends,corners,zoom,pan,pop=0,back=0},matrix){
     time.value=performance.now()/1000;
     rear.rotation.y=-PI*back;
     rear.position.z=.165*smooth(back);
+    const stage=smooth(pop);
+    raise(stage);
+    blankPaper.value=smooth(pop*3);
     const opened=(1-Math.cos(cover))*.5;
     lid.rotation.y=-cover;lid.position.z=mix(.144,.015,opened);
     lever.rotation.y=-1.52*latch*(1-smooth((cover-.62)/1.47));
@@ -189,9 +198,20 @@ export async function makeRenderer(canvas,assets,mobile,pages){
     spine.scale.z=mix(1,.21,opened);
     keeper.scale.z=mix(1,.72,opened);
     const share=opened*turns.reduce((sum,t)=>sum+smooth(t),0)/leaves.length;
-    stack(leftBlock,-1,share);
-    stack(rightBlock,1,1-share);
-    for(let j=0;j<leaves.length;j++)bend(j,turns[j],corners[j],bends[j],opened*(1-smooth(back)),share);
+    stack(leftBlock,-1,turns[0]===1?share:0);
+    stack(rightBlock,1,turns.at(-1)===0?1-share:0);
+    // Only draw the top of each pile and the sheet in flight.
+    // Paper buried in the binding cannot contribute colour or cast shadows.
+    const shutBack=back>=1;
+    pasted.visible=turns[0]<1&&!shutBack;
+    lastPaper.visible=turns.at(-1)>0&&!shutBack;
+    for(let j=0;j<leaves.length;j++){
+      const p=turns[j],leaf=leaves[j];
+      const show=!shutBack&&(p>0&&p<1 || p===0&&(!j||turns[j-1]>0) ||
+        p===1&&(j===leaves.length-1||turns[j+1]<1));
+      leaf.front.visible=leaf.reverse.visible=show;
+      if(show)bend(j,p,corners[j],back>0?0:bends[j],opened*(1-smooth(back)),share);
+    }
     // Keep an upright leaf in frame while travelling to an almost overhead reading position.
     const a=canvas.width/canvas.height;
     const closedHeight=Math.max(canvas.clientWidth>620?1.64:1.84,1.59/a),openHeight=Math.max(canvas.clientWidth>620?1.56:1.69,2.15/a);
@@ -201,8 +221,9 @@ export async function makeRenderer(canvas,assets,mobile,pages){
     const h=mix(closedHeight,mix(mix(openHeight,nearHeight,zoom),closedHeight,framing),travel);
     target.set(mix(.48,mix((pan-.5)*.98*zoom,-.49,framing),travel),-.67,
         .052+.16*Math.sin(PI*travel)+.10*framing);
-    forward.set(mix(-.29,.012,travel),mix(-.78,-.19,travel),1).normalize();
-    camera.position.copy(target).addScaledVector(forward,h/(2*Math.tan(PI/15)));
+    target.z+=stage*.23;
+    forward.set(mix(-.29,.012,travel),mix(-.78,-.19,travel)-stage*.93,1).normalize();
+    camera.position.copy(target).addScaledVector(forward,(h+stage*.22)/(2*Math.tan(PI/15)));
     camera.aspect=a;camera.up.set(mix(-.22,.012,travel),1,0);camera.lookAt(target);
     camera.updateProjectionMatrix();camera.updateMatrixWorld();
     vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(mirror);
