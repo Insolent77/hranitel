@@ -26,7 +26,7 @@ void main(){
  if(reverseSurface>.5)front=!front;
  vec2 coords=front?tex:vec2(1.-tex.x,tex.y);
  vec4 ink=front?texture2D(faceA,coords):texture2D(faceB,coords);
- if(kind>11.5)ink=texture2D(faceA,vec2(tex.x,1.-tex.y));
+ if(kind>11.5)ink=texture2D(faceA,tex);
  if(kind>6.5&&kind<7.5&&!front)ink=texture2D(faceB,tex);
  if(kind>7.5&&kind<8.5){ink=texture2D(faceA,tex);if(ink.a<.1)discard;}
  if(style>1.5&&style<2.5){
