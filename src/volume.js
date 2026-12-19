@@ -1,7 +1,6 @@
-import {animated,illustration} from './living.js';
-import {theatre} from './theatre.js?v=alive1';
+import {theatre} from './theatre.js?v=honey';
 import { festiveBack } from './greeting.js';
-import {paperTexture} from './paper.js?v=paper3';
+import {paperTexture} from './paper.js?v=honey';
 import * as T from 'three';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 
@@ -26,20 +25,9 @@ export async function makeRenderer(canvas,assets,mobile,pages){
   ]);
   let invalidate=()=>{},disposed=false;
   const prints=Array(pages.length),materials=new Map();
-  const live=new Map();
-  function animatePage(i,seconds){
-    if(!animated.includes(i)||!prints[i])return;
-    const texture=prints[i];
-    if(!live.has(i)){
-      const animation=illustration(texture.image,i);
-      live.set(i,animation);
-      texture.image=animation.canvas;texture.generateMipmaps=false;texture.minFilter=T.LinearFilter;
-    }
-    live.get(i).paint(seconds);texture.needsUpdate=true;
-  }
   function loadPrint(i){
     if(prints[i]||disposed)return;
-    const t=paperTexture(pages[i],i,assets,()=>{live.get(i)?.paint(performance.now()/1000);invalidate()});
+    const t=paperTexture(pages[i],i,assets,()=>invalidate());
     t.anisotropy=Math.min(mobile?2:8,renderer.capabilities.getMaxAnisotropy());
     prints[i]=t;
     const m=materials.get(i);
@@ -220,13 +208,12 @@ export async function makeRenderer(canvas,assets,mobile,pages){
   for(const l of leaves){l.x=new Float32Array((cols+1)*(rows+1));l.z=l.x.slice()}
   const target=new T.Vector3(),forward=new T.Vector3(),mirror=new T.Matrix4().makeScale(1,-1,1);
   const vp=new T.Matrix4();
-  function render({cover,latch,camera:travel,turns,bends,corners,zoom,pan,pop=0,flyTurn=1,seconds=null,reading=-1,back=0},matrix){
+  function render({cover,latch,camera:travel,turns,bends,corners,zoom,pan,pop=0,flyTurn=1,back=0},matrix){
     time.value=performance.now()/1000;
     rear.rotation.y=-PI*back;
     rear.position.z=.165*smooth(back);
     const stage=smooth(pop);
-    raise(stage,seconds);
-    if(seconds!=null&&reading>=0){animatePage(reading,seconds);animatePage(reading+1,seconds)}
+    raise(stage);
     flyleaf(flyTurn);
     blankPaper.value=flyTurn===0?1:0;
     pasted.material=flyTurn>0&&flyTurn<1?inside:materials.get(0);

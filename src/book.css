@@ -103,14 +103,9 @@ body:before{filter:none;transform:none}
 .gpu-book .volume.closing .tableau{transition-duration:2.45s}
 .gpu-book .actions{min-height:44px}
 .gpu-book .book-render:focus-visible{outline:1px dashed #c9ab6b88;outline-offset:-6px}
-.winter-air{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.winter-air i{position:absolute;top:-2%;height:2px;width:2px;border-radius:100%;background:#fff4d8;opacity:0;animation:snowfall 18s linear infinite}
-.winter-air i:nth-child(4n){background:#e2af55;box-shadow:0 0 4px #f7c275}
 .gpu-book #physical{display:none!important}.gpu-book .tableau .still,.gpu-book .tableau .surround{display:none}
 .bar>.sound-toggle{margin-left:auto;background:#20180eda;color:#eadabe}
-.folio-lights{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .45s}.folio-lights.lit{opacity:1}.folio-lights i{position:absolute;top:0;left:0}.folio-lights i:before{content:"";display:block;width:3px;height:3px;border-radius:50%;background:#ffe0a2;box-shadow:0 0 7px 2px #ffc565;animation:garland 3.8s ease-in-out infinite alternate}.folio-lights i:nth-child(2n):before{animation-delay:-2.3s}@keyframes garland{from{opacity:.08}to{opacity:.68}}
 @media(max-width:620px){.bar>.sound-toggle{font-size:11px;max-width:70px;padding:4px 6px}}
-@keyframes snowfall{0%{opacity:0;transform:translate(0,0)}12%,74%{opacity:.42}100%{opacity:0;transform:translate(40px,98vh)}}
 .sound-toggle{font-size:12px;padding:7px 10px}.sheetmode[hidden]{display:none}
 
 
@@ -161,7 +156,7 @@ body:before{filter:none;transform:none}
 .bound-fallback .volume.closing .spread>.left{visibility:visible}
 .bound-fallback .volume .tableau,.gpu-book .volume .tableau{transition-duration:2.1s}
 .quiet *,.quiet *:before,.quiet *:after{animation-duration:0s!important;transition-duration:0s!important}
-.quiet .winter-air,.quiet .folio-lights,.quiet .lanternlight,.quiet .spark{display:none!important}
+.quiet .lanternlight,.quiet .spark{display:none!important}
 .quiet .volume.peek .board{transform:none}
 @media screen and (max-width:620px){
  .bookmode{min-height:0;gap:4px;padding:5px 0 9px}
@@ -336,10 +331,10 @@ body:before{filter:none;transform:none;background:linear-gradient(180deg,#170c09
 @media print{#listen{display:none}}
 .stage-card{display:none}
 .bound-fallback .stage-card{display:block;position:absolute;inset:0;margin:auto;width:min(95%,calc(var(--leafH)*1.44));aspect-ratio:1.5;z-index:8;pointer-events:none;perspective:1200px;filter:drop-shadow(0 10px 7px #22140d66)}
-.stage-card :is(img,canvas){position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 80%;transform:rotateX(90deg);opacity:0;transition:opacity .28s,transform .74s}
-.bound-fallback [data-prologue=true].opened .stage-card :is(img,canvas){opacity:1;transform:translateZ(calc(var(--level)*8px)) rotateX(5deg);transition-delay:calc(var(--level)*.08s)}
+.stage-card img{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 80%;transform:rotateX(90deg);opacity:0;transition:opacity .28s,transform .74s}
+.bound-fallback [data-prologue=true].opened .stage-card img{opacity:1;transform:translateZ(calc(var(--level)*8px)) rotateX(5deg);transition-delay:calc(var(--level)*.08s)}
 .bound-fallback [data-prologue=true] .edition{visibility:hidden}
 @media(max-width:540px){.bar .brand{display:none}.bar .modes{grid-column:1/-1;justify-self:center}.bar .sound-toggle{justify-self:center;margin:auto}}
 .bound-fallback .spread,.bound-fallback .edition{user-select:none;-webkit-user-drag:none}.bound-fallback .edition{pointer-events:none}
 
-.bound-fallback .volume.fold-stage.opened .stage-card :is(img,canvas){transform:rotateX(90deg) scaleX(.5);opacity:0;transition:transform .65s ease-in-out,opacity .12s .54s}
+.bound-fallback .volume.fold-stage.opened .stage-card img{transform:rotateX(90deg) scaleX(.5);opacity:0;transition:transform .65s ease-in-out,opacity .12s .54s}

@@ -1,14 +1,9 @@
-import {illustration} from './living.js';
 import * as T from 'three';
 
 import {sky,cabin,boy,gift} from './cuts.js';
 export function theatre(scene,notify){
  const group=new T.Group();scene.add(group);
- let live;
- const map=new T.TextureLoader().load('./assets/pop-up.png',tex=>{
-   live=illustration(tex.image,-1);live.paint(0);tex.image=live.canvas;
-   tex.generateMipmaps=false;tex.minFilter=T.LinearFilter;tex.needsUpdate=true;notify();
- });
+ const map=new T.TextureLoader().load('./assets/pop-up.png',notify);
  map.colorSpace=T.SRGBColorSpace;
  // Cut the long scenery at the spine so each wing has a physical hinge.
  function half(points,side){
@@ -36,8 +31,7 @@ export function theatre(scene,notify){
  }
  panel(cabin,806,-1.01,.07,1);
  panel(boy,840,-.914,.1,-1);
- return (amount,seconds)=>{
-   if(amount===1&&live&&seconds!=null){live.paint(seconds);map.needsUpdate=true}
+ return amount=>{
    group.visible=amount>0&&!!map.image;
    for(const {hinge,mesh,delay,side} of cuts){
      const u=T.MathUtils.clamp((amount-delay)/(1-delay),0,1);

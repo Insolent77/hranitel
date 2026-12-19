@@ -59,6 +59,34 @@ function typeset(ctx,page,number){
   for(const row of rows)ctx.fillText(row.line,row.x,row.y);
 }
 
+// Match the unprinted paper on spread 3 before setting type. Leave ink,
+// snow, branches and other saturated details outside the paper mask.
+const paperTones=new Map([
+  [0,[242,234,222]],
+  [1,[245,242,236]],
+  [4,[244,236,228]]
+]);
+function warmPaper(ctx,number){
+  const tone=paperTones.get(number);
+  if(!tone)return;
+  const field=fields[number],bottom=Math.min(height,field.bottom+90);
+  const pixels=ctx.getImageData(0,0,width,bottom),data=pixels.data;
+  const fade=x=>Math.min(1,Math.max(0,x));
+  for(let y=0;y<bottom;y++){
+    const [left,right]=field.edges(y);
+    const vertical=fade((bottom-y)/90)*fade((y-field.top+110)/90);
+    for(let x=0;x<width;x++){
+      const i=(y*width+x)*4,r=data[i],g=data[i+1],b=data[i+2];
+      const mask=vertical*fade((x-left+130)/110)*fade((right+76-x)/76)
+        *fade((b-155)/53)*fade((r-b+3)/8)*fade((48-r+b)/24);
+      data[i]=r+(252-tone[0])*mask;
+      data[i+1]=g+(231-tone[1])*mask;
+      data[i+2]=b+(198-tone[2])*mask;
+    }
+  }
+  ctx.putImageData(pixels,0,0);
+}
+
 export function paintPage(canvas,page,index,assets,changed){
   const number=Math.floor(index/2);
   const image=source(number);
@@ -68,6 +96,7 @@ export function paintPage(canvas,page,index,assets,changed){
     if(image.naturalWidth){
       const half=image.naturalWidth/2;
       ctx.drawImage(image,(index%2)*half,0,half,image.naturalHeight,0,0,width,height);
+      if(page.text)warmPaper(ctx,number);
     }else{
       ctx.fillStyle='#f9efd9';ctx.fillRect(0,0,width,height);
     }

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { paintPage } from './edition.js?v=paper3';
+import { paintPage } from './edition.js?v=honey';
 
 export function paperTexture(page,index,assets,onChange){
   const canvas=document.createElement('canvas');

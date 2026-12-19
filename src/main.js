@@ -1,7 +1,6 @@
-import {animated,illustration} from './living.js';
 import {sky,cabin,boy} from './cuts.js';
 import { festiveBack } from './greeting.js';
-import { paintPage } from './edition.js?v=paper3';
+import { paintPage } from './edition.js?v=honey';
 import { createAmbience } from './ambience.js';
 'use strict';
 const assets={"desk": "./assets/desk.webp", "art": [{"url": "./assets/illustration-1.webp", "name": "Тимофей за монитором", "alt": "Тимофей видит светящееся обращение на экране в заснеженной дежурке."}, {"url": "./assets/illustration-2.webp", "name": "Путь через Тарный лабиринт", "alt": "Посылка едет по извилистой ленте между заснеженными коробами."}, {"url": "./assets/illustration-3.webp", "name": "Морозное окно", "alt": "Свет новогоднего праздника за морозным окном."}], "scene": "./assets/scene.webp", "cover": "./assets/cover.webp", "binding": "./assets/binding.webp", "paper": "./assets/paper.webp", "prints": ["./assets/folio-1.webp", "./assets/folio-2.webp", "./assets/folio-3.webp", "./assets/folio-4.webp", "./assets/folio-5.webp", "./assets/folio-6.webp", "./assets/folio-7.webp", "./assets/folio-8.webp", "./assets/folio-9.webp", "./assets/folio-10.webp"], "hardware": "./assets/hardware.webp", "board": "./assets/board.webp", "edge": "./assets/edge.webp", "liner": "./assets/liner.webp"}, story=[
@@ -385,13 +384,13 @@ let resizeTimer,previousStep=step(),portraitPage=null;window.addEventListener('r
 // The scene is expressed in page widths; the spine is x=0 and the table is z=0.
 async function installBookScene(){
  const canvas=document.createElement('canvas');
- const {makeRenderer}=await import('./volume.js?v=alive1');
+ const {makeRenderer}=await import('./volume.js?v=honey');
  const engine=await makeRenderer(canvas,assets,small.matches,pages);
  if(interacted||canvas.getContext('webgl2')?.isContextLost()){engine.dispose();return}
 
  const n=Math.floor((pages.length-1)/2),H=1.34;
  const turns=new Float32Array(n),bends=new Float32Array(n),corners=new Float32Array(n);
- let pop=0,popStart=null,flyTurn=0,returning=false,nextPaint=0;
+ let pop=0,popStart=null,flyTurn=0,returning=false;
  let k=0,mode='closed',elapsedStart=0,cover=0,camera=0,hover=0,latch=0,aim=0,hoverSheet=-1;
  let drag=null,landing=null,lastFrame=0,raf=0,near=small.matches,ready=false,low=small.matches;
  let zoom=Number(near),pan=0,dragAim=0,dragSpeed=0,dragTime=0,focusPage=0,focusFrom=null,sceneFrames=[];
@@ -400,10 +399,6 @@ async function installBookScene(){
  const narr=document.createElement('div');narr.className='sr';narr.setAttribute('aria-live','polite');volume.append(narr);
  const zoomButton=document.createElement('button');zoomButton.className='ghost zoom-button';zoomButton.textContent='Крупнее';
  el('controls').append(zoomButton);
- const diffuse=document.createElement('div');diffuse.className='winter-air';diffuse.setAttribute('aria-hidden','true');
- const fairyLights=document.createElement('div');fairyLights.className='folio-lights';fairyLights.setAttribute('aria-hidden','true');
- for(let i=0;i<4;i++)fairyLights.append(document.createElement('i'));volume.append(fairyLights);
- for(let i=0;i<16;i++){const dot=document.createElement('i');dot.style.cssText='left:'+((i*37)%99)+'%;animation-delay:-'+((i*13)%21)+'s;animation-duration:'+(15+i%7)+'s';diffuse.append(dot)}volume.prepend(diffuse);
  function damp(a,b,dt,t){return b+(a-b)*Math.exp(-dt/t)}
  const lerp=(a,b,t)=>a+(b-a)*t;
  function sizeCanvas(){
@@ -508,17 +503,8 @@ async function installBookScene(){
     moving=true;
     if(rearProgress===1&&rearTarget&&closeAfterBack)flipBack(false);else if(!rearProgress&&!rearTarget&&closeAfterBack){closeAfterBack=false;closeScene()}
   }
-  const reading=mode==='opened'&&!rearTarget&&!rearProgress&&!drag&&!moving&&!landing;
-  if(reading&&t<nextPaint){requestDraw();return}
-  if(reading)nextPaint=t+30;
-  engine.render({cover,latch,camera,turns,bends,corners,zoom,pan,pop,flyTurn,seconds:reading?t/1000:null,reading:reading&&!prologue?2*k:-1,back:rearProgress},screenMat);
-  if(reading||!moving&&(mode==='closed'||rearTarget))requestDraw();
-  const lit=!prologue&&!rearTarget&&mode==='opened'&&!moving&&!drag&&!landing&&(k===0||k===n);
-  fairyLights.classList.toggle('lit',lit);
-  if(lit){
-   const box=volume.getBoundingClientRect(),spots=k===0?[[.22,.13],[.13,.13],[.08,.16],[.04,.18]]:[[.64,.11],[.53,.09],[.35,.10],[.2,.09]];
-   spots.forEach(([x,y],i)=>{const a=screenPoint(-x,y,.054);fairyLights.children[i].style.transform='translate('+(a.x-box.left)+'px,'+(a.y-box.top)+'px)'});
-  }
+  engine.render({cover,latch,camera,turns,bends,corners,zoom,pan,pop,flyTurn,back:rearProgress},screenMat);
+  if(!moving&&(mode==='closed'||rearTarget))requestDraw();
   if(moving){sceneFrames.push(dt);if(sceneFrames.length===38){const avg=sceneFrames.reduce((a,b)=>a+b)/38;if(avg>.026&&!low){low=true;sizeCanvas()}sceneFrames=[]}requestDraw()}
  }
  function screenPoint(x,y,z){const m=screenMat,w=m[3]*x+m[7]*y+m[11]*z+m[15],r=canvas.getBoundingClientRect();
@@ -591,7 +577,7 @@ async function installBookScene(){
  function usePrintedEdition(){
   if(!ready)return;
   ready=false;cancelAnimationFrame(raf);engine.dispose();
-  const page=k*2+(near?focusPage:0);canvas.remove();narr.remove();diffuse.remove();fairyLights.remove();zoomButton.remove();
+  const page=k*2+(near?focusPage:0);canvas.remove();narr.remove();zoomButton.remove();
   openBook=prior.openBook;shut=prior.shut;turn=prior.turn;switchMode=prior.switchMode;skipIntro=prior.skipIntro;
   el('bookmode').classList.replace('gpu-book','bound-fallback');volume.dataset.engine='dom';physical.removeAttribute('aria-hidden');
   index=step()===1?page:page-page%2;setState(mode==='closed'?'closed':'opened');draw();
@@ -622,26 +608,4 @@ async function installBookScene(){
  requestAnimationFrame(()=>{if(ready&&small.matches&&!sheet&&!engine.hasInk())usePrintedEdition()});
  window.bookPreview={get status(){return {mode,k,rearProgress,turns:[...turns],bends:[...bends],cover,camera,low,drag:!!drag,landing:!!landing}},screenPoint,requestDraw};
 }
-// Printed edition: animate only the currently exposed illustrations.
-const livePrints=new Map();
-setInterval(()=>{
- if(sheet||document.hidden||volume.dataset.engine!=='dom'||state!=='opened'||printedBack||activeLeaf||stageTimer)return;
- const now=performance.now()/1000;
- for(const img of (prologue?stageCard:spread).querySelectorAll('img')){
-   const i=prologue?-1:Number(img.dataset.folio);
-   if(!img.naturalWidth||i!==-1&&!animated.includes(i))continue;
-   if(!livePrints.has(i))livePrints.set(i,illustration(img,i));
-   const art=livePrints.get(i);art.paint(now);
-   if(i===-1){
-     let clone=img.nextElementSibling;
-     if(clone?.tagName!=='CANVAS'){
-       clone=document.createElement('canvas');clone.width=1536;clone.height=1024;
-       clone.style.cssText=img.style.cssText;img.after(clone);img.style.visibility='hidden';
-     }
-     clone.getContext('2d').drawImage(art.canvas,0,0);
-   }else if(!art.canvas.isConnected){
-     art.canvas.className='edition';art.canvas.setAttribute('aria-hidden','true');img.after(art.canvas);
-   }
- }
-},40);
 installBookScene().catch(e=>{volume.dataset.engine='dom';el('bookmode').classList.add('bound-fallback');console.warn('Используется резервная анимация книги.',e.message)});
