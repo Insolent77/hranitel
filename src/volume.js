@@ -1,4 +1,4 @@
-import {paperTexture} from './paper.js';
+import {paperTexture} from './paper.js?v=parcel-night';
 import * as T from 'three';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 

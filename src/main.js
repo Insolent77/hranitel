@@ -1,5 +1,54 @@
+import { paintPage } from './edition.js';
+import { createAmbience } from './ambience.js';
 'use strict';
-const assets={"desk": "./assets/desk.webp", "art": [{"url": "./assets/illustration-1.webp", "name": "Тимофей за монитором", "alt": "Тимофей видит светящееся обращение на экране в заснеженной дежурке."}, {"url": "./assets/illustration-2.webp", "name": "Путь через Тарный лабиринт", "alt": "Посылка едет по извилистой ленте между заснеженными коробами."}, {"url": "./assets/illustration-3.webp", "name": "Морозное окно", "alt": "Свет новогоднего праздника за морозным окном."}], "scene": "./assets/scene.webp", "cover": "./assets/cover.webp", "binding": "./assets/binding.webp", "paper": "./assets/paper.webp", "prints": ["./assets/folio-1.webp", "./assets/folio-2.webp", "./assets/folio-3.webp", "./assets/folio-4.webp", "./assets/folio-5.webp", "./assets/folio-6.webp", "./assets/folio-7.webp", "./assets/folio-8.webp", "./assets/folio-9.webp", "./assets/folio-10.webp"], "hardware": "./assets/hardware.webp", "board": "./assets/board.webp", "edge": "./assets/edge.webp", "liner": "./assets/liner.webp"}, pages=[{"art": 0}, {"first": true, "text": ["В одном царстве, в Логистическом государстве жил-бил добрый молодец Тимофей. И вот в один вечер, когда огни гирлянды отражались в мониторе его компьютера, а поиск новых обращений длился необычайно долго, Тимофею пришло странное обращение: «В пункте выдачи застряла посылка с новогодним чудом, без него Нового года не будет! Прошу СРОЧНО включиться в работу старшего специалиста!».", "Тимофей не был старшим специалистом, он был простым Хранителем Троп. Так в Логистическом царстве звали саппортов: они помогали находить дорогу заблудившимся посылкам, когда те сбивались от привычного маршрута. Обращение показалось ему необычайно важным, и он захотел лично помочь чуду добраться до получателя!"]}, {"text": ["Три дня и три ночи призывал Тимофей пункт выдачи к ответу, а в ответ тишина, да и только. На третью ночь приснилось ему Мудрое древо NDD. И молвило ему древо: Если хочешь получить ответ от пункта выдачи, есть у тебя три дороги. На телефон позвонишь – автоответчика услышишь, на почту напишешь – придёт за тобой братство Контроля Качества и запишет тебя в боттом-лист, к капитану сходишь – подскажет он путь тебе. Ну конечно, как же Тимофей мог забыть! Когда ни одна инструкция древа не помогает, есть верный проводник – капитан."]}, {"text": ["Пришёл Тимофей к капитану, а тот ему и отвечает «А проверял ли ты этот пункт выдачи на смену юридического лица? Может ты взывал ПВЗ по старым данным, а надо было по новым?». А ведь и вправду не проверил он этот пункт выдачи как следует. Собрался Тимофей со всеми силами, побежал проверять данные пункта выдачи и нашёл и новый телефон для связи, и почту."]}, {"text": ["Обрадованный своей находке, набрал он заветные цифры – на другом конце провода после нескольких гудков, услышал он заветное «Алло». Рассказал Тимофей, что на пункте выдачи хранится новогоднее чудо и что его нужно срочно передать курьеру на доставку. Пообещал ему голос на другом конце, что отправит чудо сегодня же."]}, {"art": 1}, {"text": ["И отправилось новогоднее чудо сквозь Тарный лабиринт, где коробов было — видимо-невидимо. Ленты там вились, как тёмные реки, посылки теснились на каждом повороте, а посылки оттуда выбирались наружу не быстрее, чем сани из глубокого сугроба. Но чудо упрямо пробиралось дальше — ведь впереди его ждал чей-то Новый год.", "А впереди лежали Западные палаты подмен. Ходили легенды, будто некоторые коробки выходили оттуда странно полегчавшими, а вместо заветного подарка у них внутри могла плескаться одинокая бутылка воды или шуршать кулёк гречки. Поэтому новогоднее чудо прижало к себе свой ярлык покрепче и поспешило проскочить дальше!"]}, {"text": ["Всё это время Тимофей не отрывался от волшебной карты троп, где путь посылки отмечали огоньки сканировок. И вот последний огонёк замер у самого пункта выдачи. Тимофей заглянул в Книгу прибытия и увидел: новогоднее чудо уже стоит у порога, а имени его там нет. Тогда Хранитель Троп передал весточку на пункт выдачи и указал на потерявшийся след. Сотрудники сверились, вписали её в Книгу прибытия — и невидимые ворота наконец открылись."]}, {"art": 2}, {"text": ["Вскоре чудо оказалось у получателя, стоило получателю прижать посылку к груди, как в мире проснулся дух Нового года: гирлянда засияла теплее, запахло мандаринами, кто-то позвонил тем, кого любит, и в сердце снова стало светло. Оказалось, новогоднее чудо не лежало в коробке — оно проехало весь этот путь, чтобы напомнить: праздник приходит туда, где ждут, любят и помогают друг другу. И без маленького упрямого пути Тимофея этот Новый год мог просто не успеть постучаться в дверь."]}];
+const assets={"desk": "./assets/desk.webp", "art": [{"url": "./assets/illustration-1.webp", "name": "Тимофей за монитором", "alt": "Тимофей видит светящееся обращение на экране в заснеженной дежурке."}, {"url": "./assets/illustration-2.webp", "name": "Путь через Тарный лабиринт", "alt": "Посылка едет по извилистой ленте между заснеженными коробами."}, {"url": "./assets/illustration-3.webp", "name": "Морозное окно", "alt": "Свет новогоднего праздника за морозным окном."}], "scene": "./assets/scene.webp", "cover": "./assets/cover.webp", "binding": "./assets/binding.webp", "paper": "./assets/paper.webp", "prints": ["./assets/folio-1.webp", "./assets/folio-2.webp", "./assets/folio-3.webp", "./assets/folio-4.webp", "./assets/folio-5.webp", "./assets/folio-6.webp", "./assets/folio-7.webp", "./assets/folio-8.webp", "./assets/folio-9.webp", "./assets/folio-10.webp"], "hardware": "./assets/hardware.webp", "board": "./assets/board.webp", "edge": "./assets/edge.webp", "liner": "./assets/liner.webp"}, pages=[
+  {
+    "art": 0
+  },
+  {
+    "text": [
+      "В некотором царстве, в Логистическом государстве жил да был добрый молодец Тимофей. Однажды вечером огни гирлянды отражались в его мониторе, а новых обращений всё не было и не было. И вдруг пришло одно, да такое, каких Тимофей прежде не видывал: «В пункте выдачи застряла посылка с новогодним чудом, без него Нового года не будет! Прошу СРОЧНО включиться в работу старшего специалиста!».",
+      "Тимофей не был старшим специалистом, он был простым Хранителем Троп. Так в Логистическом царстве звали саппортов: они помогали находить дорогу заблудившимся посылкам, когда те сбивались от привычного маршрута. Не смог Тимофей пройти мимо: как же оставить кого-то без Нового года? И взялся он проводить чудо до самого получателя."
+    ]
+  },
+  {
+    "text": [
+      "Три дня и три ночи призывал Тимофей пункт выдачи к ответу, а в ответ тишина, да и только. На третью ночь приснилось ему Мудрое древо NDD. И молвило ему древо: Если хочешь получить ответ от пункта выдачи, есть у тебя три дороги. На телефон позвонишь – автоответчика услышишь, на почту напишешь – придёт за тобой братство Контроля Качества и запишет тебя в боттом-лист, к капитану сходишь – подскажет он путь тебе. Ну конечно, как же Тимофей мог забыть! Когда ни одна инструкция древа не помогает, есть верный проводник – капитан."
+    ]
+  },
+  {
+    "text": [
+      "Пришёл Тимофей к капитану, а тот ему и отвечает «А проверял ли ты этот пункт выдачи на смену юридического лица? Может ты взывал ПВЗ по старым данным, а надо было по новым?». А ведь и вправду не проверил он этот пункт выдачи как следует. Собрался Тимофей со всеми силами, побежал проверять данные пункта выдачи и нашёл и новый телефон для связи, и почту."
+    ]
+  },
+  {
+    "text": [
+      "Обрадованный своей находке, набрал он заветные цифры – на другом конце провода после нескольких гудков, услышал он заветное «Алло». Рассказал Тимофей, что на пункте выдачи хранится новогоднее чудо и что его нужно срочно передать курьеру на доставку. Пообещал ему голос на другом конце, что отправит чудо сегодня же.",
+      "И отправилось новогоднее чудо сквозь Тарный лабиринт, где коробов было — видимо-невидимо. Ленты там вились, как тёмные реки, посылки теснились на каждом повороте, а посылки оттуда выбирались наружу не быстрее, чем сани из глубокого сугроба. Но чудо упрямо пробиралось дальше — ведь впереди его ждал чей-то Новый год."
+    ]
+  },
+  {
+    "art": 1
+  },
+  {
+    "text": [
+      "А впереди лежали Западные палаты подмен. Ходили легенды, будто некоторые коробки выходили оттуда странно полегчавшими, а вместо заветного подарка у них внутри могла плескаться одинокая бутылка воды или шуршать кулёк гречки. Поэтому новогоднее чудо прижало к себе свой ярлык покрепче и поспешило проскочить дальше!"
+    ]
+  },
+  {
+    "text": [
+      "Всё это время Тимофей не отрывался от волшебной карты троп, где путь посылки отмечали огоньки сканировок. И вот последний огонёк замер у самого пункта выдачи, где её ждал получатель. Тимофей заглянул в Книгу прибытия и увидел: новогоднее чудо уже стоит у порога, а имени его там нет. Тогда Хранитель Троп передал весточку на пункт выдачи и указал на потерявшийся след. Сотрудники сверились, вписали её в Книгу прибытия — и невидимые ворота наконец открылись."
+    ]
+  },
+  {
+    "art": 2
+  },
+  {
+    "text": [
+      "Вскоре чудо оказалось у получателя, стоило получателю прижать посылку к груди, как в мире проснулся дух Нового года: гирлянда засияла теплее, запахло мандаринами, кто-то позвонил тем, кого любит, и в сердце снова стало светло. Оказалось, новогоднее чудо проехало весь этот путь, чтобы напомнить: праздник приходит туда, где ждут, любят и помогают друг другу. И без простого Хранителя Троп Тимофея этот Новый год мог просто не успеть постучаться в дверь."
+    ]
+  }
+];
 const el=id=>document.getElementById(id);
 const small=matchMedia('(max-width:620px)'), motion={matches:false};
 const root=document.documentElement;
@@ -36,37 +85,44 @@ function alignCover(){
 alignCover();window.addEventListener('resize',alignCover);
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const copy=el('sheetcopy');copy.replaceChildren();
-const pictures=new Map([[1,0],[6,1],[9,2]]);
+const pictures=new Map([[1,0],[4,1],[9,2]]);
 for(const [i,page] of pages.entries()){
  for(const [j,text] of (page.text||[]).entries()){
   const paragraph=document.createElement('p');paragraph.textContent=text;
-  if(j===0&&pictures.has(i)){
+  if(j===(i===4?1:0)&&pictures.has(i)){
    const id=pictures.get(i),img=new Image();img.src=assets.art[id].url;img.alt=assets.art[id].alt;
    img.className='story-picture '+(id===1?'picture-left':'picture-right');paragraph.prepend(img);
   }
   copy.append(paragraph);
  }
 }
-const digits=i=>['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][i]||String(i+1);
-let illustrationId=0;
-function illustration(pic,id){
- const glow='light-'+(++illustrationId), lights=id===0?[[810,754,70],[91,744,38]]:[[116,564,69],[1049,254,46],[836,287,30]];
- const gleam=lights.map(([x,y,r])=>'<circle class="lanternlight" cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#'+glow+')"/>').join('');
- return '<svg class="painting" viewBox="0 0 1122 1402" role="img" aria-label="'+esc(pic.alt)+'"><defs><radialGradient id="'+glow+'"><stop stop-color="#fff5c3" stop-opacity=".85"/><stop offset="1" stop-color="#ffb02c" stop-opacity="0"/></radialGradient></defs><image href="'+pic.url+'" width="1122" height="1402"/>'+gleam+'</svg>';
-}
 const step=()=>small.matches?1:2;
 let index=0, state='closed', sheet=false, revision=0, activeLeaf=null;
-function layoutPage(i){
- const p=pages[i];if(!p)return '<div class="inside" aria-hidden="true"><div class="endmark" style="margin:auto">✧</div></div>';
- const image=p.art===undefined?null:assets.art[p.art];
- const content=image?'<figure class="plate">'+illustration(image,p.art)+'<figcaption>'+esc(image.name)+'</figcaption></figure>':'<div class="reading'+(p.first?' first':'')+'">'+p.text.map(t=>'<p>'+esc(t)+'</p>').join('')+(i===pages.length-1?'<div class="endmark" aria-hidden="true">✧</div>':'')+'</div>';
- return '<div class="inside"><div class="pagehead">'+(i%2?'Новогодняя сказка':'Хранитель Троп')+'</div>'+content+'<div class="folio">'+digits(i)+'</div></div>'
+const printed=new Map();
+function place(node,i){
+ const page=pages[i];
+ if(!page){node.replaceChildren();return}
+ if(!printed.has(i)){
+  const canvas=document.createElement('canvas');
+  const refresh=()=>{
+   const url=canvas.toDataURL('image/webp',.94);
+   printed.set(i,url);
+   for(const img of physical.querySelectorAll('img[data-folio="'+i+'"]'))img.src=url;
+   surfaceCache.clear();
+  };
+  paintPage(canvas,page,i,assets,refresh);
+  refresh();
+ }
+ const img=new Image();img.className='edition';img.dataset.folio=i;
+ img.alt=page.text?page.text.join(' '):assets.art[page.art].alt;
+ img.src=printed.get(i);node.replaceChildren(img);
 }
-function fit(node){const ink=node.querySelector('.reading');if(!ink)return;let size=parseFloat(getComputedStyle(ink).fontSize);const box=ink.parentElement;const bounds=getComputedStyle(box);const room=box.clientHeight-parseFloat(bounds.paddingTop)-parseFloat(bounds.paddingBottom)-box.querySelector('.folio').offsetHeight-box.querySelector('.pagehead').offsetHeight-12;while(ink.offsetHeight>room && size>12){size-=.25;ink.style.fontSize=size+'px'}}
-function place(node,i){node.innerHTML=layoutPage(i);if(node.offsetWidth)fit(node)}
 function draw(){const single=step()===1;el('left').setAttribute('aria-hidden',String(single));if(single){el('left').replaceChildren();place(el('right'),index)}else{place(el('left'),index);place(el('right'),index+1)}const end=Math.min(index+step(),pages.length);el('count').textContent=(!single&&end>index+1?(index+1)+'–'+end:String(index+1))+' / '+pages.length;el('prev').disabled=index===0;el('next').disabled=end===pages.length}
 function sparks(n,soft=false){if(motion.matches)return;const rect=volume.getBoundingClientRect();for(let i=0;i<n;i++){const e=document.createElement('span');e.className='spark';e.setAttribute('aria-hidden','true');e.textContent=i%4?'✦':'❄';const x=rect.left+rect.width*(.27+Math.random()*.46),y=rect.top+rect.height*(.4+Math.random()*.38),dx=(Math.random()-.5)*(soft?150:420),dy=-(55+Math.random()*(soft?90:245));Object.assign(e.style,{left:x+'px',top:y+'px',fontSize:(7+Math.random()*12)+'px'});document.body.append(e);const a=e.animate([{opacity:0,transform:'scale(.3)'},{opacity:.95,offset:.22},{opacity:0,transform:'translate('+dx+'px,'+dy+'px) rotate(75deg) scale(.5)'}],{duration:900+Math.random()*700,delay:Math.random()*170,easing:'ease-out'});a.onfinish=()=>e.remove()}}
  const sound=document.createElement('button');sound.className='ghost sound-toggle';sound.setAttribute('aria-pressed','true');sound.textContent='Звук включён';
+ const ambience=createAmbience();
+ function syncSound(){ambience(audioCtx,audible&&!sheet&&!document.hidden&&(state==='opening'||state==='opened'))}
+ document.addEventListener('visibilitychange',syncSound);
  let audible=true,audioCtx=null,noise=null;
  function prepareAudio(){if(!audible)return;try{if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();noise=audioCtx.createBuffer(1,audioCtx.sampleRate,audioCtx.sampleRate);const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1}if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{})}catch{}}
  function rustle(binding=false){if(!audible||!audioCtx||audioCtx.state!=='running')return;
@@ -74,7 +130,7 @@ function sparks(n,soft=false){if(motion.matches)return;const rect=volume.getBoun
   s.buffer=noise;s.loop=true;f.type='bandpass';f.Q.value=binding?.85:1.2;f.frequency.setValueAtTime(binding?320:1700,t);f.frequency.exponentialRampToValueAtTime(binding?650:3400,t+d*.44);f.frequency.exponentialRampToValueAtTime(binding?250:1250,t+d);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(binding?.072:.042,t+d*.37);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(audioCtx.destination);s.start(t);s.stop(t+d);s.onended=()=>{s.disconnect();f.disconnect();g.disconnect()}
  }
- sound.onclick=()=>{audible=!audible;sound.textContent=audible?'Звук включён':'Звук выключен';sound.setAttribute('aria-pressed',String(audible));if(!audible&&audioCtx)audioCtx.suspend().catch(()=>{});else prepareAudio()};
+ sound.onclick=()=>{audible=!audible;sound.textContent=audible?'Звук включён':'Звук выключен';sound.setAttribute('aria-pressed',String(audible));if(audible)prepareAudio();syncSound()};
 document.querySelector('.bar').insertBefore(sound,document.querySelector('.modes'));
 const motionButton=document.createElement('button');motionButton.className='ghost motion-toggle';sound.before(motionButton);
 function setMotion(value){
@@ -170,7 +226,7 @@ function stopTurn(){
  physical.classList.remove('in-motion');
 }
 function setState(v){
- skip.hidden=v!=='opening';state=v;volume.className='volume '+v;spread.setAttribute('aria-hidden',String(v==='closed'||v==='closing'));
+ skip.hidden=v!=='opening';state=v;syncSound();volume.className='volume '+v;spread.setAttribute('aria-hidden',String(v==='closed'||v==='closing'));
  coverButton.disabled=v!=='closed';el('start').hidden=v!=='closed';el('controls').hidden=v!=='opened';
 }
 function peek(on){if(state==='closed')volume.classList.toggle('peek',on)}
@@ -250,7 +306,7 @@ function release(e,cancel){
 spread.addEventListener('lostpointercapture',e=>release(e,true));spread.addEventListener('pointerup',e=>release(e,false));spread.addEventListener('pointercancel',e=>release(e,true));
 
 
-function switchMode(useSheet){if(sheet===useSheet)return;stopTurn();if(state==='opening')setState('opened');if(state==='closing'){index=0;setState('closed')}sheet=useSheet;const globe=document.querySelector('video.snow-globe');if(sheet&&!motion.matches)globe.play().catch(()=>{});else globe.pause();el('bookmode').hidden=sheet;el('sheetmode').hidden=!sheet;el('modeBook').setAttribute('aria-pressed',String(!sheet));el('modeSheet').setAttribute('aria-pressed',String(sheet));if(!sheet){alignCover();if(state==='opened')draw()}window.scrollTo(0,0)}
+function switchMode(useSheet){if(sheet===useSheet)return;stopTurn();if(state==='opening')setState('opened');if(state==='closing'){index=0;setState('closed')}sheet=useSheet;syncSound();const globe=document.querySelector('video.snow-globe');if(sheet&&!motion.matches)globe.play().catch(()=>{});else globe.pause();el('bookmode').hidden=sheet;el('sheetmode').hidden=!sheet;el('modeBook').setAttribute('aria-pressed',String(!sheet));el('modeSheet').setAttribute('aria-pressed',String(sheet));if(!sheet){alignCover();if(state==='opened')draw()}window.scrollTo(0,0)}
 el('coverButton').onclick=el('start').onclick=openBook;el('close').onclick=shut;el('prev').onclick=()=>turn(-1);el('next').onclick=()=>turn(1);el('modeBook').onclick=()=>switchMode(false);el('modeSheet').onclick=()=>switchMode(true);el('showArt').onchange=e=>el('sheetmode').classList.toggle('no-art',!e.target.checked);el('print').onclick=()=>window.print();
 document.addEventListener('keydown',e=>{if(sheet||state!=='opened')return;if(['ArrowLeft','ArrowRight','Escape'].includes(e.key)){e.preventDefault();if(e.key==='Escape')shut();else turn(e.key==='ArrowRight'?1:-1)}});
 let resizeTimer,previousStep=step(),portraitPage=null;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(volume.dataset.engine==='webgl'||sheet||state==='closed')return;if(activeLeaf)stopTurn();const stride=step();if(stride!==previousStep){if(stride===2){portraitPage=index;index-=index%2}else if(portraitPage!==null&&Math.floor(portraitPage/2)===Math.floor(index/2)){index=portraitPage}previousStep=stride}draw()},100)});
@@ -260,7 +316,7 @@ let resizeTimer,previousStep=step(),portraitPage=null;window.addEventListener('r
 // The scene is expressed in page widths; the spine is x=0 and the table is z=0.
 async function installBookScene(){
  const canvas=document.createElement('canvas');
- const {makeRenderer}=await import('./volume.js?v=winter-desk');
+ const {makeRenderer}=await import('./volume.js?v=parcel-night');
  const engine=await makeRenderer(canvas,assets,small.matches,pages);
  if(interacted||canvas.getContext('webgl2')?.isContextLost()){engine.dispose();return}
 
