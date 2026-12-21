@@ -143,13 +143,79 @@ function sparks(n,soft=false){const rect=volume.getBoundingClientRect();for(let 
 document.querySelector('.bar').insertBefore(sound,document.querySelector('.modes'));
 document.querySelector('video.snow-globe').autoplay=false;
 const voice=el('voice'),listen=el('listen');
+const voicePlay=el('voicePlay'),voiceSeek=el('voiceSeek'),voiceTitle=el('voiceTitle');
+let pendingSeek=null,loadingTrack=false;
+function clockText(seconds){
+ return Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0');
+}
+function showPosition(){
+ const duration=voice.duration;
+ if(!Number.isFinite(duration)||duration<=0)return;
+ voiceSeek.disabled=false;
+ voiceSeek.max=duration;
+ const position=pendingSeek??voice.currentTime;
+ voiceSeek.value=position;
+ voiceSeek.style.setProperty('--played',(100*position/duration)+'%');
+ el('voiceTime').textContent=clockText(position);
+ el('voiceLength').textContent=clockText(duration);
+ voiceSeek.setAttribute('aria-valuetext',clockText(position)+' из '+clockText(duration));
+}
 function voiceUI(){
  const label=voice.paused?'Слушать сказку':'Приостановить сказку';
+ voicePlay.title=label;voicePlay.setAttribute('aria-label',label);
+ voicePlay.classList.toggle('playing',!voice.paused);
+ voiceTitle.textContent=voice.ended?'Слушать снова':voice.paused?(voice.currentTime?'Продолжить':'Слушать сказку'):'Новогоднее чудо';
+ if(loadingTrack)voiceTitle.textContent='Загрузка…';
  listen.setAttribute('aria-pressed',String(!voice.paused));listen.title=label;listen.setAttribute('aria-label',label);
  listen.querySelector('span').textContent=voice.paused?'▶':'Ⅱ';
+ showPosition();
 }
-listen.onclick=()=>{if(voice.paused)voice.play().catch(()=>{listen.title='Не удалось загрузить запись. Повторить'});else voice.pause()};
-voice.onplay=voice.onpause=voice.onended=voiceUI;
+listen.onclick=voicePlay.onclick=()=>{
+ if(!voice.paused){voice.pause();return}
+ if(voice.error)voice.load();
+ voice.play().catch(error=>{
+   if(error.name!=='AbortError')voiceTitle.textContent='Ошибка. Повторить';
+ });
+};
+el('voiceStop').onclick=()=>{pendingSeek=null;voice.pause();voice.currentTime=0;voiceUI()};
+voiceSeek.oninput=async()=>{
+ const target=Number(voiceSeek.value);
+ if(!loadingTrack&&voice.seekable.length&&voice.seekable.end(voice.seekable.length-1)>=target){
+   voice.currentTime=target;showPosition();return;
+ }
+ // Some static servers do not serve byte ranges. Fetch once, only on seek.
+ pendingSeek=target;showPosition();
+ if(loadingTrack)return;
+ loadingTrack=true;voiceUI();
+ try{
+   const response=await fetch(voice.src,{cache:'no-store'});
+   if(!response.ok)throw Error('audio');
+   const file=await response.blob();
+   if(pendingSeek===null)return;
+   const resume=!voice.paused;
+   voice.src=URL.createObjectURL(file);
+   await new Promise((resolve,reject)=>{
+     function done(e){
+       voice.removeEventListener('loadedmetadata',done);
+       voice.removeEventListener('error',done);
+       if(e.type==='error')reject();else resolve();
+     }
+     voice.addEventListener('loadedmetadata',done);
+     voice.addEventListener('error',done);
+   });
+   if(pendingSeek===null)return;
+   voice.currentTime=pendingSeek;
+   if(resume&&sheet)voice.play().catch(()=>{});
+ }catch{
+   voiceTitle.textContent='Не удалось загрузить';
+ }finally{
+   pendingSeek=null;loadingTrack=false;
+   if(voiceTitle.textContent==='Загрузка…')voiceUI();
+ }
+};
+voice.onloadedmetadata=voice.ondurationchange=voice.ontimeupdate=showPosition;
+voice.onplay=voice.onpause=voice.onended=voice.onseeked=voiceUI;
+voiceUI();
 const clothImage=new Image();
 clothImage.onload=()=>{
  const back=festiveBack(clothImage);
