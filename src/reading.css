@@ -94,3 +94,36 @@
  .clock{font-size:11px}
 }
 @media print{#fullBook,.narration{display:none}}
+
+/* The same player docks just before the book's ambient sound control. */
+.bar .narration{width:clamp(235px,22vw,320px);margin:0 0 0 auto;padding:3px 13px 3px 5px;gap:6px}
+.bar .narration+.sound-toggle{margin-left:0}
+.bar .narration #voicePlay{width:32px;height:32px}
+.bar .narration #voicePlay svg{width:19px}
+.bar .narration #voiceStop{width:27px;height:27px}
+.bar .narration #voiceStop svg{width:16px}
+.bar .timeline{position:relative;margin:0 0 0 2px;padding-top:10px}
+.bar #voiceTitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.bar .clock{position:absolute;top:0;width:100%;text-align:center;font-size:11px;line-height:12px;pointer-events:none}
+.bar #voiceSeek{height:20px;background-size:100% 3px}
+.bar #voiceSeek::-webkit-slider-thumb{height:11px;width:11px}
+@media(max-width:1040px){
+ .bar:has(.narration) .brand{display:none}
+ .bar .narration{margin-left:0;flex:1;max-width:330px}
+ .bar .narration+.sound-toggle{margin-left:auto}
+}
+@media(max-width:760px){
+ .bar:has(.narration){display:grid;grid-template-columns:1fr auto;gap:5px;padding:5px 8px}
+ .bar .narration{grid-area:2/1/3/3;width:100%;justify-self:center}
+ .bar .narration+.sound-toggle{grid-area:1/1;margin:0;font-size:11px;padding:7px;justify-self:start}
+ .bar:has(.narration) .modes{grid-area:1/2;gap:4px}
+ .bar:has(.narration) .modes button{font-size:11px;padding:7px}
+ .bar:has(.narration) .modes button:before{display:none}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .bar:has(.narration){display:flex;gap:5px;padding:3px 6px}
+ .bar .narration{min-width:145px;width:auto}
+ .bar .narration+.sound-toggle{font-size:0;padding:7px}
+ .bar .narration+.sound-toggle:before{font-size:15px;margin:0}
+ .bar .narration+.sound-toggle[aria-pressed=false]:before{opacity:.5;text-decoration:line-through}
+}

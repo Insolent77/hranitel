@@ -115,7 +115,7 @@ function draw(){shadeFold(index);const single=step()===1;el('left').setAttribute
 function sparks(n,soft=false){const rect=volume.getBoundingClientRect();for(let i=0;i<n;i++){const e=document.createElement('span');e.className='spark';e.setAttribute('aria-hidden','true');e.textContent=i%4?'✦':'❄';const x=rect.left+rect.width*(.27+Math.random()*.46),y=rect.top+rect.height*(.4+Math.random()*.38),dx=(Math.random()-.5)*(soft?150:420),dy=-(55+Math.random()*(soft?90:245));Object.assign(e.style,{left:x+'px',top:y+'px',fontSize:(7+Math.random()*12)+'px'});document.body.append(e);const a=e.animate([{opacity:0,transform:'scale(.3)'},{opacity:.95,offset:.22},{opacity:0,transform:'translate('+dx+'px,'+dy+'px) rotate(75deg) scale(.5)'}],{duration:900+Math.random()*700,delay:Math.random()*170,easing:'ease-out'});a.onfinish=()=>e.remove()}}
  const sound=document.createElement('button');sound.className='ghost sound-toggle';sound.setAttribute('aria-pressed','true');sound.textContent='Звук включён';
  const ambience=createAmbience();
- function syncSound(){ambience(audioCtx,audible&&!sheet&&!document.hidden&&(state==='opening'||state==='opened'))}
+ function syncSound(){ambience(audioCtx,audible&&voice.paused&&!sheet&&!document.hidden&&(state==='opening'||state==='opened'))}
  document.addEventListener('visibilitychange',syncSound);
  let audible=true,audioCtx=null,noise=null;
  function prepareAudio(){if(!audible)return;try{if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();noise=audioCtx.createBuffer(1,audioCtx.sampleRate,audioCtx.sampleRate);const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1}if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{})}catch{}}
@@ -144,7 +144,13 @@ document.querySelector('.bar').insertBefore(sound,document.querySelector('.modes
 document.querySelector('video.snow-globe').autoplay=false;
 const voice=el('voice'),listen=el('listen');
 const voicePlay=el('voicePlay'),voiceSeek=el('voiceSeek'),voiceTitle=el('voiceTitle');
-let pendingSeek=null,loadingTrack=false;
+const player=document.querySelector('.narration');
+let pendingSeek=null,loadingTrack=false,bookSession=false;
+function openPrintedStory(){
+ stopTurn();interacted=true;volume.dataset.engine='dom';
+ printedBack=false;index=0;showStage(false);setState('opened');alignCover();draw();
+}
+let openStory=openPrintedStory;
 function clockText(seconds){
  return Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0');
 }
@@ -161,6 +167,7 @@ function showPosition(){
  voiceSeek.setAttribute('aria-valuetext',clockText(position)+' из '+clockText(duration));
 }
 function voiceUI(){
+ if(voice.ended)bookSession=false;
  const label=voice.paused?'Слушать сказку':'Приостановить сказку';
  voicePlay.title=label;voicePlay.setAttribute('aria-label',label);
  voicePlay.classList.toggle('playing',!voice.paused);
@@ -172,12 +179,16 @@ function voiceUI(){
 }
 listen.onclick=voicePlay.onclick=()=>{
  if(!voice.paused){voice.pause();return}
+ if(!sheet){
+   if(!bookSession||state!=='opened'||prologue||printedBack||el('next').disabled)openStory();
+   bookSession=true;
+ }
  if(voice.error)voice.load();
  voice.play().catch(error=>{
    if(error.name!=='AbortError')voiceTitle.textContent='Ошибка. Повторить';
  });
 };
-el('voiceStop').onclick=()=>{pendingSeek=null;voice.pause();voice.currentTime=0;voiceUI()};
+el('voiceStop').onclick=()=>{bookSession=false;pendingSeek=null;voice.pause();voice.currentTime=0;voiceUI()};
 voiceSeek.oninput=async()=>{
  const target=Number(voiceSeek.value);
  if(!loadingTrack&&voice.seekable.length&&voice.seekable.end(voice.seekable.length-1)>=target){
@@ -192,7 +203,7 @@ voiceSeek.oninput=async()=>{
    if(!response.ok)throw Error('audio');
    const file=await response.blob();
    if(pendingSeek===null)return;
-   const resume=!voice.paused;
+   const resume=!voice.paused,sourceSheet=sheet;
    voice.src=URL.createObjectURL(file);
    await new Promise((resolve,reject)=>{
      function done(e){
@@ -205,7 +216,7 @@ voiceSeek.oninput=async()=>{
    });
    if(pendingSeek===null)return;
    voice.currentTime=pendingSeek;
-   if(resume&&sheet)voice.play().catch(()=>{});
+   if(resume&&sheet===sourceSheet)voice.play().catch(()=>{});
  }catch{
    voiceTitle.textContent='Не удалось загрузить';
  }finally{
@@ -214,7 +225,8 @@ voiceSeek.oninput=async()=>{
  }
 };
 voice.onloadedmetadata=voice.ondurationchange=voice.ontimeupdate=showPosition;
-voice.onplay=voice.onpause=voice.onended=voice.onseeked=voiceUI;
+voice.onplay=voice.onpause=voice.onended=()=>{voiceUI();syncSound()};
+voice.onseeked=voiceUI;
 voiceUI();
 const clothImage=new Image();
 clothImage.onload=()=>{
@@ -346,6 +358,7 @@ function stopTurn(){
  physical.classList.remove('in-motion');
 }
 function setState(v){
+ if(v==='closing'&&!sheet)voice.pause();
  skip.hidden=v!=='opening';state=v;syncSound();volume.className='volume '+v;spread.setAttribute('aria-hidden',String(v==='closed'||v==='closing'));
  coverButton.disabled=v!=='closed';el('start').hidden=v!=='closed';el('controls').hidden=v!=='opened';
 }
@@ -435,14 +448,17 @@ function release(e,cancel){
 spread.addEventListener('lostpointercapture',e=>release(e,true));spread.addEventListener('pointerup',e=>release(e,false));spread.addEventListener('pointercancel',e=>release(e,true));
 
 
-function switchMode(useSheet){if(sheet===useSheet)return;stopTurn();if(state==='opening')setState('opened');if(state==='closing'){index=0;setState('closed')}sheet=useSheet;sound.hidden=sheet;if(!sheet)voice.pause();syncSound();const globe=document.querySelector('video.snow-globe');if(sheet)globe.play().catch(()=>{});else globe.pause();el('bookmode').hidden=sheet;el('sheetmode').hidden=!sheet;el('modeBook').setAttribute('aria-pressed',String(!sheet));el('modeSheet').setAttribute('aria-pressed',String(sheet));if(!sheet){alignCover();if(state==='opened')draw()}window.scrollTo(0,0)}
+function switchMode(useSheet){if(sheet===useSheet)return;stopTurn();if(state==='opening')setState('opened');if(state==='closing'){index=0;setState('closed')}sheet=useSheet;sound.hidden=sheet;
+ voice.pause();
+ if(sheet)voice.after(player);else sound.before(player);
+ syncSound();const globe=document.querySelector('video.snow-globe');if(sheet)globe.play().catch(()=>{});else globe.pause();el('bookmode').hidden=sheet;el('sheetmode').hidden=!sheet;el('modeBook').setAttribute('aria-pressed',String(!sheet));el('modeSheet').setAttribute('aria-pressed',String(sheet));if(!sheet){alignCover();if(state==='opened')draw()}window.scrollTo(0,0)}
 el('coverButton').onclick=el('start').onclick=openBook;el('close').onclick=shut;el('prev').onclick=()=>turn(-1);el('next').onclick=()=>turn(1);el('modeBook').onclick=()=>switchMode(false);el('modeSheet').onclick=()=>switchMode(true);
 el('fullBook').onclick=()=>{
   switchMode(false);
   el(state==='closed'?'start':'next').focus({preventScroll:true});
 };
 switchMode(true);
-document.addEventListener('keydown',e=>{if(sheet||state!=='opened')return;if(['ArrowLeft','ArrowRight','Escape'].includes(e.key)){e.preventDefault();if(e.key==='Escape')shut();else turn(e.key==='ArrowRight'?1:-1)}});
+document.addEventListener('keydown',e=>{if(sheet||state!=='opened'||e.target===voiceSeek)return;if(['ArrowLeft','ArrowRight','Escape'].includes(e.key)){e.preventDefault();if(e.key==='Escape')shut();else turn(e.key==='ArrowRight'?1:-1)}});
 let resizeTimer,previousStep=step(),portraitPage=null;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(volume.dataset.engine==='webgl'||sheet||state==='closed')return;if(activeLeaf)stopTurn();const stride=step();if(stride!==previousStep){if(stride===2){portraitPage=index;index-=index%2}else if(portraitPage!==null&&Math.floor(portraitPage/2)===Math.floor(index/2)){index=portraitPage}previousStep=stride}draw()},100)});
 
 
@@ -469,8 +485,9 @@ async function installBookScene(){
  const lerp=(a,b,t)=>a+(b-a)*t;
  function sizeCanvas(){
   if(!volume.offsetWidth)return;
-  const w=document.documentElement.clientWidth,h=volume.offsetHeight+132;
-  canvas.style.width=w+'px';canvas.style.height=h+'px';canvas.style.left=((volume.offsetWidth-w)/2)+'px';canvas.style.top='-66px';
+  const bleed=matchMedia('(orientation:landscape) and (max-height:520px)').matches?6:66;
+  const w=document.documentElement.clientWidth,h=volume.offsetHeight+2*bleed;
+  canvas.style.width=w+'px';canvas.style.height=h+'px';canvas.style.left=((volume.offsetWidth-w)/2)+'px';canvas.style.top=-bleed+'px';
   const dpr=Math.min(devicePixelRatio||1,low?1.1:1.85);
   const width=Math.round(w*dpr),height=Math.round(h*dpr);
   if(canvas.width!==width||canvas.height!==height)engine.resize(width,height);
@@ -639,10 +656,20 @@ async function installBookScene(){
  canvas.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&mode==='closed'){e.preventDefault();openScene()}});
  zoomButton.onclick=()=>{if(landing||drag)return;near=!near;updateUI();sizeCanvas()};
  const prior={openBook,shut,turn,switchMode,skipIntro};
+ // Narration begins with the boy and the magnifier, bypassing both opening animations.
+ openStory=()=>{
+   drag=landing=focusFrom=coverPress=popStart=null;
+   rearTarget=closeAfterBack=returning=false;
+   rearProgress=pop=hover=aim=k=pan=focusPage=0;
+   hoverSheet=-1;turns.fill(0);bends.fill(0);
+   cover=Math.PI;flyTurn=camera=latch=1;
+   near=small.matches;zoom=Number(near);mode='opened';
+   showStage(false);updateUI();sizeCanvas();
+ };
  skipIntro=()=>{if(mode==='opening'){elapsedStart=-1e9;pose(performance.now());requestDraw()}};
  function usePrintedEdition(){
   if(!ready)return;
-  ready=false;cancelAnimationFrame(raf);engine.dispose();
+  ready=false;openStory=openPrintedStory;cancelAnimationFrame(raf);engine.dispose();
   const page=k*2+(near?focusPage:0);canvas.remove();narr.remove();zoomButton.remove();
   openBook=prior.openBook;shut=prior.shut;turn=prior.turn;switchMode=prior.switchMode;skipIntro=prior.skipIntro;
   el('bookmode').classList.replace('gpu-book','bound-fallback');volume.dataset.engine='dom';physical.removeAttribute('aria-hidden');
